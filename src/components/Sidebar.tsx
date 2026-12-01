@@ -5,6 +5,7 @@ import {
   NotebookPen,
   Settings,
   Sofa,
+  Ticket,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { ThemeToggle } from './ThemeToggle';
@@ -12,6 +13,7 @@ import { ThemeToggle } from './ThemeToggle';
 const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/seats', label: 'Seat Booking', icon: Sofa },
+  { to: '/tickets', label: 'Tickets', icon: Ticket },
   { to: '/checklist', label: 'Event Checklist', icon: CalendarCheck },
   { to: '/notes', label: 'Notes', icon: NotebookPen },
   { to: '/settings', label: 'Settings', icon: Settings },
