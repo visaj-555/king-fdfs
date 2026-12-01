@@ -10,7 +10,7 @@ import type { Task, TaskStatus } from '../types';
 import { exportChecklistExcel, exportChecklistPdf } from '../utils/export';
 
 export function Checklist() {
-  const { data, taskStats, addTask, updateTask, deleteTask, addCategory } = useApp();
+  const { data, taskStats, addTask, updateTask, deleteTask } = useApp();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
@@ -93,14 +93,12 @@ export function Checklist() {
 
       <TaskModal
         open={open}
-        categories={data.categories}
         initial={editing}
         onClose={() => {
           setOpen(false);
           setEditing(null);
         }}
         onSubmit={submit}
-        onAddCategory={addCategory}
       />
 
       <ConfirmDialog

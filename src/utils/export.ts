@@ -106,11 +106,10 @@ export function exportChecklistPdf(tasks: Task[]) {
   brandHeader(doc, `Event Checklist · Exported ${new Date().toLocaleString()}`);
   autoTable(doc, {
     startY: 34,
-    head: [['#', 'Task', 'Category', 'Assigned', 'Priority', 'Status', 'Due', 'Notes']],
+    head: [['#', 'Task', 'Assigned', 'Priority', 'Status', 'Due', 'Notes']],
     body: tasks.map((t, i) => [
       String(i + 1),
       t.name,
-      t.category,
       t.assignedTo ?? '',
       t.priority,
       t.status,
@@ -128,7 +127,6 @@ export function exportChecklistExcel(tasks: Task[]) {
   const rows = tasks.map((t, i) => ({
     No: i + 1,
     'Task Name': t.name,
-    Category: t.category,
     Description: t.description ?? '',
     'Assigned To': t.assignedTo ?? '',
     Priority: t.priority,
@@ -140,7 +138,6 @@ export function exportChecklistExcel(tasks: Task[]) {
   ws['!cols'] = [
     { wch: 5 },
     { wch: 28 },
-    { wch: 22 },
     { wch: 30 },
     { wch: 16 },
     { wch: 10 },

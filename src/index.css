@@ -1,5 +1,5 @@
 :root,
-[data-theme='king'] {
+[data-theme="king"] {
   --bg: #050506;
   --bg-elevated: #0c0c0e;
   --card: #121215;
@@ -21,15 +21,27 @@
   --sidebar-w: 272px;
   --header-h: 64px;
   --radius: 14px;
-  --font: 'Outfit', 'Segoe UI', sans-serif;
-  --display: 'Bebas Neue', 'Impact', sans-serif;
-  --serif: 'Cormorant Garamond', Georgia, serif;
+  --font: "Outfit", "Segoe UI", sans-serif;
+  --display: "Bebas Neue", "Impact", sans-serif;
+  --serif: "Cormorant Garamond", Georgia, serif;
   --shadow-soft: 0 12px 40px rgba(0, 0, 0, 0.45);
   --shadow-crimson: 0 8px 28px rgba(229, 9, 20, 0.28);
   --shell-bg:
-    radial-gradient(ellipse 70% 50% at 100% -10%, rgba(229, 9, 20, 0.22), transparent 55%),
-    radial-gradient(ellipse 50% 40% at -5% 90%, rgba(155, 6, 16, 0.18), transparent 50%),
-    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.015), transparent 55%),
+    radial-gradient(
+      ellipse 70% 50% at 100% -10%,
+      rgba(229, 9, 20, 0.22),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 50% 40% at -5% 90%,
+      rgba(155, 6, 16, 0.18),
+      transparent 50%
+    ),
+    radial-gradient(
+      circle at 50% 40%,
+      rgba(255, 255, 255, 0.015),
+      transparent 55%
+    ),
     linear-gradient(180deg, #08080a 0%, var(--bg) 40%, #070608 100%);
   --sidebar-bg:
     linear-gradient(180deg, rgba(229, 9, 20, 0.08) 0%, transparent 28%),
@@ -52,22 +64,35 @@
   --toast-bg: #161113;
   --overlay-bg: rgba(0, 0, 0, 0.72);
   --modal-overlay: rgba(0, 0, 0, 0.78);
-  --hero-copy-bg: linear-gradient(180deg, rgba(8, 4, 5, 0.92), rgba(5, 5, 6, 0.98));
+  --hero-copy-bg: linear-gradient(
+    180deg,
+    rgba(8, 4, 5, 0.92),
+    rgba(5, 5, 6, 0.98)
+  );
   --dashboard-hero-scrim:
-    linear-gradient(90deg, rgba(5, 5, 6, 0.95) 0%, rgba(5, 5, 6, 0.55) 45%, rgba(5, 5, 6, 0.2) 100%),
+    linear-gradient(
+      90deg,
+      rgba(5, 5, 6, 0.95) 0%,
+      rgba(5, 5, 6, 0.55) 45%,
+      rgba(5, 5, 6, 0.2) 100%
+    ),
     linear-gradient(180deg, transparent 40%, rgba(5, 5, 6, 0.85) 100%),
     radial-gradient(ellipse at 30% 20%, rgba(229, 9, 20, 0.25), transparent 50%);
   --note-bg:
     linear-gradient(160deg, rgba(229, 9, 20, 0.08), transparent 45%),
     var(--card-2);
-  --screen-bg: linear-gradient(180deg, rgba(229, 9, 20, 0.28), rgba(229, 9, 20, 0.05));
+  --screen-bg: linear-gradient(
+    180deg,
+    rgba(229, 9, 20, 0.28),
+    rgba(229, 9, 20, 0.05)
+  );
   --screen-color: #ffb4b8;
   --btn-primary-fg: #fff;
   --seat-sold-bg: #4b4550;
   --seat-sold-border: #5b5560;
 }
 
-[data-theme='light'] {
+[data-theme="light"] {
   --bg: #f6f2f3;
   --bg-elevated: #ffffff;
   --card: #ffffff;
@@ -86,15 +111,27 @@
   --shadow-soft: 0 12px 32px rgba(70, 24, 30, 0.08);
   --shadow-crimson: 0 8px 24px rgba(212, 13, 24, 0.18);
   --shell-bg:
-    radial-gradient(ellipse 70% 45% at 100% -8%, rgba(229, 9, 20, 0.12), transparent 55%),
-    radial-gradient(ellipse 45% 35% at 0% 100%, rgba(229, 9, 20, 0.08), transparent 50%),
+    radial-gradient(
+      ellipse 70% 45% at 100% -8%,
+      rgba(229, 9, 20, 0.12),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse 45% 35% at 0% 100%,
+      rgba(229, 9, 20, 0.08),
+      transparent 50%
+    ),
     linear-gradient(180deg, #fff8f8 0%, var(--bg) 42%, #f3ecee 100%);
   --sidebar-bg:
     linear-gradient(180deg, rgba(229, 9, 20, 0.06) 0%, transparent 30%),
     linear-gradient(180deg, #ffffff 0%, #faf5f6 100%);
   --sidebar-shadow: 12px 0 28px rgba(70, 24, 30, 0.08);
   --brand-bg:
-    linear-gradient(145deg, rgba(229, 9, 20, 0.1), rgba(255, 255, 255, 0.85) 55%),
+    linear-gradient(
+      145deg,
+      rgba(229, 9, 20, 0.1),
+      rgba(255, 255, 255, 0.85) 55%
+    ),
     var(--card);
   --brand-title-shadow: 0 0 18px rgba(229, 9, 20, 0.18);
   --topbar-bg: rgba(246, 242, 243, 0.9);
@@ -110,15 +147,28 @@
   --toast-bg: #ffffff;
   --overlay-bg: rgba(40, 16, 20, 0.45);
   --modal-overlay: rgba(40, 16, 20, 0.5);
-  --hero-copy-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(255, 248, 249, 0.98));
+  --hero-copy-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(255, 248, 249, 0.98)
+  );
   --dashboard-hero-scrim:
-    linear-gradient(90deg, rgba(246, 242, 243, 0.96) 0%, rgba(246, 242, 243, 0.72) 42%, rgba(246, 242, 243, 0.2) 100%),
+    linear-gradient(
+      90deg,
+      rgba(246, 242, 243, 0.96) 0%,
+      rgba(246, 242, 243, 0.72) 42%,
+      rgba(246, 242, 243, 0.2) 100%
+    ),
     linear-gradient(180deg, transparent 35%, rgba(246, 242, 243, 0.88) 100%),
     radial-gradient(ellipse at 30% 20%, rgba(229, 9, 20, 0.16), transparent 50%);
   --note-bg:
     linear-gradient(160deg, rgba(229, 9, 20, 0.05), transparent 45%),
     var(--card-2);
-  --screen-bg: linear-gradient(180deg, rgba(229, 9, 20, 0.16), rgba(229, 9, 20, 0.04));
+  --screen-bg: linear-gradient(
+    180deg,
+    rgba(229, 9, 20, 0.16),
+    rgba(229, 9, 20, 0.04)
+  );
   --screen-color: #9b0610;
   --btn-primary-fg: #fff;
   --seat-sold-bg: #9a9296;
@@ -198,7 +248,9 @@ img {
   display: flex;
   min-height: 100vh;
   background: var(--shell-bg);
-  transition: background 0.25s ease, color 0.25s ease;
+  transition:
+    background 0.25s ease,
+    color 0.25s ease;
 }
 
 .sidebar {
@@ -213,7 +265,9 @@ img {
   flex-direction: column;
   gap: 1.5rem;
   transform: translateX(-100%);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.25s ease;
   box-shadow: var(--sidebar-shadow);
 }
 
@@ -244,12 +298,21 @@ img {
 }
 
 .brand::before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0 auto auto 0;
   width: 100%;
   height: 2px;
   background: linear-gradient(90deg, transparent, var(--crimson), transparent);
+}
+
+.brand-crown-img {
+  display: block;
+  width: 52px;
+  height: auto;
+  margin-bottom: 0.45rem;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 6px 14px rgba(229, 9, 20, 0.45));
 }
 
 .brand-crown {
@@ -314,7 +377,11 @@ img {
   color: var(--muted);
   min-height: 44px;
   border: 1px solid transparent;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
 }
 
 .nav-link:hover {
@@ -324,7 +391,11 @@ img {
 }
 
 .nav-link.active {
-  background: linear-gradient(90deg, rgba(229, 9, 20, 0.22), rgba(229, 9, 20, 0.06));
+  background: linear-gradient(
+    90deg,
+    rgba(229, 9, 20, 0.22),
+    rgba(229, 9, 20, 0.06)
+  );
   color: var(--white);
   border-color: rgba(229, 9, 20, 0.35);
   box-shadow: inset 3px 0 0 var(--crimson);
@@ -365,7 +436,9 @@ img {
   background: var(--card);
   color: var(--crimson-bright);
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
 }
 
 .menu-btn:hover {
@@ -434,17 +507,24 @@ img {
   min-height: 100px;
   position: relative;
   overflow: hidden;
-  transition: border-color 0.2s ease, transform 0.2s ease, background 0.25s ease;
+  transition:
+    border-color 0.2s ease,
+    transform 0.2s ease,
+    background 0.25s ease;
 }
 
 .stat-card::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 0;
   right: 0;
   width: 64px;
   height: 64px;
-  background: radial-gradient(circle at top right, rgba(229, 9, 20, 0.25), transparent 70%);
+  background: radial-gradient(
+    circle at top right,
+    rgba(229, 9, 20, 0.25),
+    transparent 70%
+  );
   pointer-events: none;
 }
 
@@ -483,7 +563,12 @@ img {
 .progress > span {
   display: block;
   height: 100%;
-  background: linear-gradient(90deg, var(--crimson-deep), var(--crimson), var(--crimson-bright));
+  background: linear-gradient(
+    90deg,
+    var(--crimson-deep),
+    var(--crimson),
+    var(--crimson-bright)
+  );
   background-size: 200% 100%;
   animation: shimmer 2.8s linear infinite;
   border-radius: inherit;
@@ -502,7 +587,11 @@ img {
   cursor: pointer;
   font-weight: 600;
   white-space: nowrap;
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
 .btn:hover {
@@ -578,7 +667,10 @@ img {
   border: 1px solid var(--border);
   background: var(--input-bg);
   color: var(--white);
-  transition: border-color 0.15s, box-shadow 0.15s, background 0.25s ease;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background 0.25s ease;
 }
 
 .field input:focus,
@@ -681,8 +773,7 @@ table.data tr:hover td {
   max-height: 92vh;
   overflow: auto;
   background:
-    linear-gradient(180deg, var(--crimson-soft), transparent 20%),
-    var(--card);
+    linear-gradient(180deg, var(--crimson-soft), transparent 20%), var(--card);
   border: 1px solid var(--border-strong);
   border-radius: 18px 18px 0 0;
   padding: 1.25rem;
@@ -736,7 +827,9 @@ table.data tr:hover td {
   display: flex;
   flex-direction: column;
   box-shadow: var(--shadow-soft);
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  transition:
+    border-color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .hero-banner:hover {
@@ -808,7 +901,7 @@ table.data tr:hover td {
 }
 
 .dashboard-hero-media::after {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
   background: var(--dashboard-hero-scrim);
@@ -845,6 +938,20 @@ table.data tr:hover td {
 
 .dashboard-hero-title span {
   color: var(--crimson-bright);
+}
+
+.dashboard-hero-king-img {
+  display: block;
+  width: min(100%, 420px);
+  height: auto;
+  margin: 0.1rem 0;
+  mix-blend-mode: screen;
+  filter: drop-shadow(0 10px 28px rgba(229, 9, 20, 0.45));
+}
+
+[data-theme="light"] .brand-crown-img,
+[data-theme="light"] .dashboard-hero-king-img {
+  mix-blend-mode: normal;
 }
 
 .dashboard-hero-meta {
@@ -949,7 +1056,10 @@ table.data tr:hover td {
   cursor: pointer;
   padding: 0;
   position: relative;
-  transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease;
+  transition:
+    transform 0.12s ease,
+    background 0.12s ease,
+    border-color 0.12s ease;
 }
 
 .seat:hover {
@@ -982,7 +1092,7 @@ table.data tr:hover td {
 }
 
 .seat.bestseller::after {
-  content: '';
+  content: "";
   position: absolute;
   top: 2px;
   right: 2px;
@@ -1076,7 +1186,9 @@ table.data tr:hover td {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 1rem;
-  transition: border-color 0.2s ease, background 0.25s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.25s ease;
 }
 
 .note-card:hover {
@@ -1129,7 +1241,10 @@ table.data tr:hover td {
   background: var(--card);
   color: var(--white);
   cursor: pointer;
-  transition: border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    transform 0.15s ease;
 }
 
 .theme-toggle:hover {
@@ -1149,7 +1264,9 @@ table.data tr:hover td {
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: var(--progress-track);
-  transition: background 0.25s ease, border-color 0.25s ease;
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease;
 }
 
 .theme-toggle-track.king {
@@ -1214,7 +1331,10 @@ table.data tr:hover td {
   color: var(--white);
   cursor: pointer;
   text-align: left;
-  transition: border-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
 }
 
 .theme-choice:hover {
@@ -1224,7 +1344,9 @@ table.data tr:hover td {
 
 .theme-choice.active {
   border-color: rgba(229, 9, 20, 0.65);
-  box-shadow: inset 0 0 0 1px rgba(229, 9, 20, 0.35), var(--shadow-crimson);
+  box-shadow:
+    inset 0 0 0 1px rgba(229, 9, 20, 0.35),
+    var(--shadow-crimson);
   background: var(--crimson-soft);
 }
 
@@ -1314,16 +1436,16 @@ table.data tr:hover td {
   }
 }
 
-[data-theme='light'] .dashboard-hero-media img {
+[data-theme="light"] .dashboard-hero-media img {
   filter: brightness(0.92) contrast(1.04) saturate(1.05);
 }
 
-[data-theme='light'] .dashboard-hero-title,
-[data-theme='light'] .hero-copy h2 {
+[data-theme="light"] .dashboard-hero-title,
+[data-theme="light"] .hero-copy h2 {
   text-shadow: 0 0 18px rgba(229, 9, 20, 0.2);
 }
 
-[data-theme='light'] .seat.selected {
+[data-theme="light"] .seat.selected {
   color: #fff;
 }
 
@@ -1363,7 +1485,11 @@ table.data tr:hover td {
   border-radius: 18px;
   padding: 0.35rem;
   background:
-    radial-gradient(ellipse 60% 40% at 50% 0%, rgba(229, 9, 20, 0.22), transparent 60%),
+    radial-gradient(
+      ellipse 60% 40% at 50% 0%,
+      rgba(229, 9, 20, 0.22),
+      transparent 60%
+    ),
     linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent);
   border: 1px solid var(--border);
 }
@@ -1445,7 +1571,7 @@ table.data tr:hover td {
 }
 
 .king-ticket-crown {
-  width: clamp(72px, 18vw, 110px);
+  width: clamp(104px, 26vw, 160px);
   height: auto;
   justify-self: center;
   filter: drop-shadow(0 8px 16px rgba(229, 9, 20, 0.45));
@@ -1596,8 +1722,8 @@ table.data tr:hover td {
   .king-ticket-top {
     grid-template-columns: 1fr 1fr;
     grid-template-areas:
-      'brand pvr'
-      'crown crown';
+      "brand pvr"
+      "crown crown";
   }
 
   .king-ticket-brand {
@@ -1606,7 +1732,7 @@ table.data tr:hover td {
 
   .king-ticket-crown {
     grid-area: crown;
-    width: 88px;
+    width: 128px;
   }
 
   .king-ticket-pvr {

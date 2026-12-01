@@ -1,45 +1,52 @@
-import { Download, FileImage, Ticket as TicketIcon } from 'lucide-react';
-import { useMemo, useRef, useState } from 'react';
-import { KingTicket, type TicketViewModel } from '../components/KingTicket';
-import { useToast } from '../components/Toast';
-import { useApp } from '../context/AppContext';
-import { formatAllocationSeats } from '../utils/export';
+import { Download, FileImage, Ticket as TicketIcon } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { KingTicket, type TicketViewModel } from "../components/KingTicket";
+import { useToast } from "../components/Toast";
+import { useApp } from "../context/AppContext";
+import { formatAllocationSeats } from "../utils/export";
 import {
   downloadTicketPdf,
   downloadTicketPng,
   ticketFilename,
-} from '../utils/ticketExport';
+} from "../utils/ticketExport";
 
-type SourceMode = 'allocation' | 'custom';
+type SourceMode = "allocation" | "custom";
 
 function shortCode(id: string) {
-  return id.replace(/[^a-zA-Z0-9]/g, '').slice(-8).toUpperCase() || 'KING24';
+  return (
+    id
+      .replace(/[^a-zA-Z0-9]/g, "")
+      .slice(-8)
+      .toUpperCase() || "KING24"
+  );
 }
 
 export function Tickets() {
   const { data } = useApp();
   const { toast } = useToast();
   const ticketRef = useRef<HTMLDivElement>(null);
-  const [mode, setMode] = useState<SourceMode>('allocation');
+  const [mode, setMode] = useState<SourceMode>("allocation");
   const [allocationId, setAllocationId] = useState(
-    () => data.allocations[0]?.id ?? ''
+    () => data.allocations[0]?.id ?? "",
   );
-  const [customName, setCustomName] = useState('');
-  const [customContact, setCustomContact] = useState('');
-  const [customSeats, setCustomSeats] = useState('');
-  const [customCount, setCustomCount] = useState('1');
-  const [customPayment, setCustomPayment] = useState('Paid');
-  const [customNotes, setCustomNotes] = useState('');
-  const [customCode] = useState(() => shortCode(`CUSTOM${Math.random().toString(36)}`));
-  const [busy, setBusy] = useState<'png' | 'pdf' | null>(null);
+  const [customName, setCustomName] = useState("");
+  const [customContact, setCustomContact] = useState("");
+  const [customSeats, setCustomSeats] = useState("");
+  const [customCount, setCustomCount] = useState("1");
+  const [customPayment, setCustomPayment] = useState("Paid");
+  const [customNotes, setCustomNotes] = useState("");
+  const [customCode] = useState(() =>
+    shortCode(`CUSTOM${Math.random().toString(36)}`),
+  );
+  const [busy, setBusy] = useState<"png" | "pdf" | null>(null);
 
   const selectedAllocation = useMemo(
     () => data.allocations.find((a) => a.id === allocationId) ?? null,
-    [allocationId, data.allocations]
+    [allocationId, data.allocations],
   );
 
   const ticket: TicketViewModel = useMemo(() => {
-    if (mode === 'allocation' && selectedAllocation) {
+    if (mode === "allocation" && selectedAllocation) {
       return {
         personName: selectedAllocation.personName,
         contact: selectedAllocation.contact,
@@ -52,9 +59,9 @@ export function Tickets() {
     }
     const count = Number.parseInt(customCount, 10);
     return {
-      personName: customName.trim() || 'Guest Warrior',
+      personName: customName.trim() || "Guest Warrior",
       contact: customContact.trim() || undefined,
-      seatsLabel: customSeats.trim() || 'General Admission',
+      seatsLabel: customSeats.trim() || "General Admission",
       seatCount: Number.isFinite(count) && count > 0 ? count : 1,
       paymentStatus: customPayment,
       notes: customNotes.trim() || undefined,
@@ -72,19 +79,19 @@ export function Tickets() {
     customCode,
   ]);
 
-  const runDownload = async (format: 'png' | 'pdf') => {
+  const runDownload = async (format: "png" | "pdf") => {
     if (!ticketRef.current) {
-      toast('Ticket preview not ready');
+      toast("Ticket preview not ready");
       return;
     }
-    if (mode === 'allocation' && !selectedAllocation) {
-      toast('Select an allocation first');
+    if (mode === "allocation" && !selectedAllocation) {
+      toast("Select an allocation first");
       return;
     }
     setBusy(format);
     try {
       const name = ticketFilename(ticket.personName, format);
-      if (format === 'png') {
+      if (format === "png") {
         await downloadTicketPng(ticketRef.current, name);
       } else {
         await downloadTicketPdf(ticketRef.current, name);
@@ -105,9 +112,9 @@ export function Tickets() {
           <h3 className="section-title" style={{ margin: 0 }}>
             King Theme Ticket Generator
           </h3>
-          <p className="page-sub" style={{ marginTop: '0.35rem' }}>
-            Build cinematic FDFS passes for SRK Warriors Ahmedabad, then download
-            as PNG or PDF.
+          <p className="page-sub" style={{ marginTop: "0.35rem" }}>
+            Build cinematic FDFS passes for SRK Warriors Ahmedabad, then
+            download as PNG or PDF.
           </p>
         </div>
         <div className="toolbar" style={{ marginBottom: 0 }}>
@@ -115,43 +122,43 @@ export function Tickets() {
             type="button"
             className="btn btn-primary"
             disabled={busy !== null}
-            onClick={() => void runDownload('png')}
+            onClick={() => void runDownload("png")}
           >
             <FileImage size={16} aria-hidden />
-            {busy === 'png' ? 'Preparing…' : 'Download PNG'}
+            {busy === "png" ? "Preparing…" : "Download PNG"}
           </button>
           <button
             type="button"
             className="btn btn-ghost"
             disabled={busy !== null}
-            onClick={() => void runDownload('pdf')}
+            onClick={() => void runDownload("pdf")}
           >
             <Download size={16} aria-hidden />
-            {busy === 'pdf' ? 'Preparing…' : 'Download PDF'}
+            {busy === "pdf" ? "Preparing…" : "Download PDF"}
           </button>
         </div>
       </section>
 
       <div className="tickets-layout">
         <section className="card tickets-form">
-          <div className="toolbar" style={{ marginBottom: '1rem' }}>
+          <div className="toolbar" style={{ marginBottom: "1rem" }}>
             <button
               type="button"
-              className={`btn btn-sm${mode === 'allocation' ? ' btn-primary' : ' btn-ghost'}`}
-              onClick={() => setMode('allocation')}
+              className={`btn btn-sm${mode === "allocation" ? " btn-primary" : " btn-ghost"}`}
+              onClick={() => setMode("allocation")}
             >
               <TicketIcon size={14} aria-hidden /> From Allocation
             </button>
             <button
               type="button"
-              className={`btn btn-sm${mode === 'custom' ? ' btn-primary' : ' btn-ghost'}`}
-              onClick={() => setMode('custom')}
+              className={`btn btn-sm${mode === "custom" ? " btn-primary" : " btn-ghost"}`}
+              onClick={() => setMode("custom")}
             >
               Custom Ticket
             </button>
           </div>
 
-          {mode === 'allocation' ? (
+          {mode === "allocation" ? (
             <div className="field">
               <label htmlFor="ticket-allocation">Allocation</label>
               {data.allocations.length ? (
@@ -163,7 +170,7 @@ export function Tickets() {
                   {data.allocations.map((a) => (
                     <option key={a.id} value={a.id}>
                       {a.personName} · {a.seatIds.length} seat
-                      {a.seatIds.length === 1 ? '' : 's'}
+                      {a.seatIds.length === 1 ? "" : "s"}
                     </option>
                   ))}
                 </select>
@@ -175,7 +182,7 @@ export function Tickets() {
               )}
             </div>
           ) : (
-            <div className="grid" style={{ gap: '0.85rem' }}>
+            <div className="grid" style={{ gap: "0.85rem" }}>
               <div className="field">
                 <label htmlFor="ticket-name">Guest name</label>
                 <input
@@ -204,7 +211,7 @@ export function Tickets() {
                   placeholder="H: 08, 09"
                 />
               </div>
-              <div className="grid grid-2" style={{ gap: '0.85rem' }}>
+              <div className="grid grid-2" style={{ gap: "0.85rem" }}>
                 <div className="field">
                   <label htmlFor="ticket-count">Seat count</label>
                   <input

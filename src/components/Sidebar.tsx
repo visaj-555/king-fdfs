@@ -1,22 +1,22 @@
 import {
   CalendarCheck,
-  Crown,
   LayoutDashboard,
   NotebookPen,
   Settings,
   Sofa,
   Ticket,
-} from 'lucide-react';
-import { NavLink } from 'react-router-dom';
-import { ThemeToggle } from './ThemeToggle';
+} from "lucide-react";
+import { NavLink } from "react-router-dom";
+import crownAsset from "../assets/Blood-Red Paint Splash Crown.png";
+import { ThemeToggle } from "./ThemeToggle";
 
 const links = [
-  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/seats', label: 'Seat Booking', icon: Sofa },
-  { to: '/tickets', label: 'Tickets', icon: Ticket },
-  { to: '/checklist', label: 'Event Checklist', icon: CalendarCheck },
-  { to: '/notes', label: 'Notes', icon: NotebookPen },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/seats", label: "Seat Booking", icon: Sofa },
+  { to: "/tickets", label: "Tickets", icon: Ticket },
+  { to: "/checklist", label: "Event Checklist", icon: CalendarCheck },
+  { to: "/notes", label: "Notes", icon: NotebookPen },
+  { to: "/settings", label: "Settings", icon: Settings },
 ];
 
 interface Props {
@@ -28,15 +28,21 @@ export function Sidebar({ open, onClose }: Props) {
   return (
     <>
       <div
-        className={`sidebar-overlay${open ? ' show' : ''}`}
+        className={`sidebar-overlay${open ? " show" : ""}`}
         onClick={onClose}
         aria-hidden={!open}
       />
-      <aside className={`sidebar${open ? ' open' : ''}`} aria-label="Main navigation">
+      <aside
+        className={`sidebar${open ? " open" : ""}`}
+        aria-label="Main navigation"
+      >
         <div className="brand">
-          <div className="brand-crown" aria-hidden>
-            <Crown size={18} strokeWidth={2.2} />
-          </div>
+          <img
+            src={crownAsset}
+            alt=""
+            className="brand-crown-img"
+            aria-hidden
+          />
           <h1 className="brand-title">
             K<span>I</span>NG
           </h1>
@@ -49,7 +55,9 @@ export function Sidebar({ open, onClose }: Props) {
               <NavLink
                 to={to}
                 end={end}
-                className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                className={({ isActive }) =>
+                  `nav-link${isActive ? " active" : ""}`
+                }
                 onClick={onClose}
               >
                 <Icon size={18} aria-hidden />
@@ -62,9 +70,13 @@ export function Sidebar({ open, onClose }: Props) {
           <ThemeToggle />
         </div>
         <p className="app-footer">
+          Admin — MIZAN
+          <br />
           © Visaj Panchal
           <br />
-          <a href="mailto:visajpanchal777@gmail.com">visajpanchal777@gmail.com</a>
+          <a href="mailto:visajpanchal777@gmail.com">
+            visajpanchal777@gmail.com
+          </a>
         </p>
       </aside>
     </>

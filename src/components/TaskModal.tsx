@@ -14,16 +14,14 @@ export interface TaskFormValues {
 
 interface Props {
   open: boolean;
-  categories: string[];
   initial?: Task | null;
   onClose: () => void;
   onSubmit: (values: TaskFormValues) => void;
-  onAddCategory: (name: string) => void;
 }
 
 const empty = (): TaskFormValues => ({
   name: '',
-  category: 'Miscellaneous',
+  category: 'General',
   description: '',
   assignedTo: '',
   priority: 'Medium',
@@ -32,23 +30,15 @@ const empty = (): TaskFormValues => ({
   notes: '',
 });
 
-export function TaskModal({
-  open,
-  categories,
-  initial,
-  onClose,
-  onSubmit,
-  onAddCategory,
-}: Props) {
+export function TaskModal({ open, initial, onClose, onSubmit }: Props) {
   const [form, setForm] = useState<TaskFormValues>(empty());
-  const [customCat, setCustomCat] = useState('');
 
   useEffect(() => {
     if (!open) return;
     if (initial) {
       setForm({
         name: initial.name,
-        category: initial.category,
+        category: initial.category || 'General',
         description: initial.description ?? '',
         assignedTo: initial.assignedTo ?? '',
         priority: initial.priority,
@@ -57,9 +47,9 @@ export function TaskModal({
         notes: initial.notes ?? '',
       });
     } else {
-      setForm({ ...empty(), category: categories[0] ?? 'Miscellaneous' });
+      setForm(empty());
     }
-  }, [open, initial, categories]);
+  }, [open, initial]);
 
   if (!open) return null;
 
@@ -76,7 +66,7 @@ export function TaskModal({
           className="grid"
           onSubmit={(e) => {
             e.preventDefault();
-            onSubmit(form);
+            onSubmit({ ...form, category: form.category || 'General' });
           }}
         >
           <div className="field">
@@ -87,43 +77,6 @@ export function TaskModal({
               value={form.name}
               onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
             />
-          </div>
-          <div className="field">
-            <label htmlFor="category">Category</label>
-            <select
-              id="category"
-              value={form.category}
-              onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))}
-            >
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="toolbar" style={{ marginBottom: 0 }}>
-            <div className="field" style={{ flex: 1 }}>
-              <label htmlFor="customCat">Custom category</label>
-              <input
-                id="customCat"
-                value={customCat}
-                onChange={(e) => setCustomCat(e.target.value)}
-                placeholder="Add new category"
-              />
-            </div>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                if (!customCat.trim()) return;
-                onAddCategory(customCat);
-                setForm((f) => ({ ...f, category: customCat.trim() }));
-                setCustomCat('');
-              }}
-            >
-              Add
-            </button>
           </div>
           <div className="field">
             <label htmlFor="desc">Description</label>

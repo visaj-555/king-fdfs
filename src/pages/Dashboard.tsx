@@ -1,10 +1,11 @@
-import { CalendarDays, FileDown } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import poster1 from '../assets/poster-1.jpg';
-import poster2 from '../assets/poster-2.jpeg';
-import { StatCard } from '../components/StatCard';
-import { useApp } from '../context/AppContext';
-import { exportDashboardPdf } from '../utils/export';
+import { CalendarDays, FileDown } from "lucide-react";
+import { Link } from "react-router-dom";
+import kingTitle from "../assets/Blood-Dripped KING Poster.png";
+import poster1 from "../assets/poster-1.jpg";
+import poster2 from "../assets/poster-2.jpeg";
+import { StatCard } from "../components/StatCard";
+import { useApp } from "../context/AppContext";
+import { exportDashboardPdf } from "../utils/export";
 
 export function Dashboard() {
   const { data, seatStats, taskStats } = useApp();
@@ -15,7 +16,7 @@ export function Dashboard() {
   const importantNotes = data.notes.slice(0, 3);
 
   return (
-    <div className="grid" style={{ gap: '1.25rem' }}>
+    <div className="grid" style={{ gap: "1.25rem" }}>
       <section className="dashboard-hero" aria-label="KING FDFS hero">
         <div className="dashboard-hero-media" aria-hidden>
           <img src={poster1} alt="" />
@@ -23,7 +24,11 @@ export function Dashboard() {
         <div className="dashboard-hero-copy">
           <p className="dashboard-hero-kicker">First Day First Show</p>
           <h2 className="dashboard-hero-title">
-            K<span>I</span>NG
+            <img
+              src={kingTitle}
+              alt="KING"
+              className="dashboard-hero-king-img"
+            />
           </h2>
           <p className="dashboard-hero-meta">
             Live seat & event command center for INOX Himalaya Mall, Ahmedabad.
@@ -52,7 +57,7 @@ export function Dashboard() {
         </div>
       </div>
 
-      <div className="toolbar" style={{ justifyContent: 'space-between' }}>
+      <div className="toolbar" style={{ justifyContent: "space-between" }}>
         <h3 className="section-title">Live Statistics</h3>
         <button
           type="button"
@@ -67,14 +72,14 @@ export function Dashboard() {
         <p className="stat-label" style={{ marginBottom: 8 }}>
           Seats
         </p>
-        <div className="grid grid-5" style={{ display: 'grid', gap: '1rem' }}>
+        <div className="grid grid-5" style={{ display: "grid", gap: "1rem" }}>
           <StatCard label="Total" value={seatStats.total} />
           <StatCard label="Available" value={seatStats.available} />
           <StatCard label="Allocated" value={seatStats.allocated} />
           <StatCard label="Sold" value={seatStats.sold} />
           <StatCard label="Occupancy" value={`${seatStats.occupancy}%`} />
         </div>
-        <div className="card" style={{ marginTop: '1rem' }}>
+        <div className="card" style={{ marginTop: "1rem" }}>
           <div className="stat-label">Seat occupancy</div>
           <div className="progress">
             <span style={{ width: `${seatStats.occupancy}%` }} />
@@ -86,14 +91,14 @@ export function Dashboard() {
         <p className="stat-label" style={{ marginBottom: 8 }}>
           Checklist
         </p>
-        <div className="grid grid-5" style={{ display: 'grid', gap: '1rem' }}>
+        <div className="grid grid-5" style={{ display: "grid", gap: "1rem" }}>
           <StatCard label="Total Tasks" value={taskStats.total} />
           <StatCard label="Todo" value={taskStats.todo} />
           <StatCard label="In Progress" value={taskStats.inProgress} />
           <StatCard label="Done" value={taskStats.done} />
           <StatCard label="Completion" value={`${taskStats.completion}%`} />
         </div>
-        <div className="card" style={{ marginTop: '1rem' }}>
+        <div className="card" style={{ marginTop: "1rem" }}>
           <div className="stat-label">Task completion</div>
           <div className="progress">
             <span style={{ width: `${taskStats.completion}%` }} />
@@ -109,10 +114,11 @@ export function Dashboard() {
           {recentAlloc.length === 0 ? (
             <p className="empty">No allocations yet.</p>
           ) : (
-            <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
+            <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
               {recentAlloc.map((a) => (
                 <li key={a.id} style={{ marginBottom: 8 }}>
-                  <strong>{a.personName}</strong> · {a.seatIds.length} seats · {a.paymentStatus}
+                  <strong>{a.personName}</strong> · {a.seatIds.length} seats ·{" "}
+                  {a.paymentStatus}
                 </li>
               ))}
             </ul>
@@ -125,7 +131,7 @@ export function Dashboard() {
           {recentTasks.length === 0 ? (
             <p className="empty">No tasks yet.</p>
           ) : (
-            <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
+            <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
               {recentTasks.map((t) => (
                 <li key={t.id} style={{ marginBottom: 8 }}>
                   <strong>{t.name}</strong> · {t.status}
@@ -141,7 +147,7 @@ export function Dashboard() {
           {importantNotes.length === 0 ? (
             <p className="empty">No notes yet.</p>
           ) : (
-            <ul style={{ margin: 0, paddingLeft: '1.1rem' }}>
+            <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
               {importantNotes.map((n) => (
                 <li key={n.id} style={{ marginBottom: 8 }}>
                   <strong>{n.title}</strong>
