@@ -36,7 +36,7 @@ export function Notes() {
   return (
     <div className="grid grid-2">
       <div className="card">
-        <h3 style={{ marginTop: 0, color: 'var(--gold-light)' }}>
+        <h3 className="section-title" style={{ marginTop: 0 }}>
           {editing ? 'Edit note' : 'Add note'}
         </h3>
         <div className="grid">

@@ -1,4 +1,5 @@
 import { Menu } from 'lucide-react';
+import { ThemeToggle } from './ThemeToggle';
 
 interface Props {
   title: string;
@@ -17,6 +18,7 @@ export function Header({ title, subtitle, onMenu, actions }: Props) {
         <h2 className="page-title">{title}</h2>
         {subtitle ? <p className="page-sub">{subtitle}</p> : null}
       </div>
+      <ThemeToggle compact />
       {actions ? <div className="actions">{actions}</div> : null}
     </header>
   );

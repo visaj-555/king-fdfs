@@ -1,12 +1,15 @@
+import { Crown, Sun } from 'lucide-react';
 import { useRef, useState } from 'react';
 import poster1 from '../assets/poster-1.jpg';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { useToast } from '../components/Toast';
 import { useApp } from '../context/AppContext';
+import { useTheme } from '../context/ThemeContext';
 import { TOTAL_CAPACITY } from '../data/seatingConfig';
 
 export function Settings() {
   const { exportJson, importJson, resetData } = useApp();
+  const { theme, setTheme } = useTheme();
   const { toast } = useToast();
   const fileRef = useRef<HTMLInputElement>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -31,7 +34,41 @@ export function Settings() {
   return (
     <div className="grid grid-2">
       <div className="card">
-        <h3 style={{ marginTop: 0, color: 'var(--gold-light)' }}>Data management</h3>
+        <h3 className="section-title" style={{ marginTop: 0 }}>
+          Appearance
+        </h3>
+        <p style={{ color: 'var(--muted)', fontSize: 14 }}>
+          Switch between the cinematic King theme and a clean light theme. Choice is saved on this
+          device.
+        </p>
+        <div className="theme-choice-row" role="group" aria-label="Theme">
+          <button
+            type="button"
+            className={`theme-choice${theme === 'king' ? ' active' : ''}`}
+            onClick={() => setTheme('king')}
+            aria-pressed={theme === 'king'}
+          >
+            <Crown size={18} aria-hidden />
+            <strong>King</strong>
+            <span>Red & black cinema look</span>
+          </button>
+          <button
+            type="button"
+            className={`theme-choice${theme === 'light' ? ' active' : ''}`}
+            onClick={() => setTheme('light')}
+            aria-pressed={theme === 'light'}
+          >
+            <Sun size={18} aria-hidden />
+            <strong>Light</strong>
+            <span>Bright workspace look</span>
+          </button>
+        </div>
+      </div>
+
+      <div className="card">
+        <h3 className="section-title" style={{ marginTop: 0 }}>
+          Data management
+        </h3>
         <p style={{ color: 'var(--muted)', fontSize: 14 }}>
           LocalStorage only — data stays on this browser and does not sync across devices.
         </p>
@@ -60,7 +97,9 @@ export function Settings() {
       </div>
 
       <div className="card">
-        <h3 style={{ marginTop: 0, color: 'var(--gold-light)' }}>Application</h3>
+        <h3 className="section-title" style={{ marginTop: 0 }}>
+          Application
+        </h3>
         <div className="hero-banner" style={{ marginBottom: 16 }}>
           <img src={poster1} alt="KING" />
           <div className="hero-copy">
@@ -76,7 +115,7 @@ export function Settings() {
           <li>Version: 1.0.0</li>
           <li>© Visaj Panchal</li>
           <li>
-            <a href="mailto:visajpanchal777@gmail.com" style={{ color: 'var(--gold-light)' }}>
+            <a href="mailto:visajpanchal777@gmail.com" style={{ color: 'var(--crimson-bright)' }}>
               visajpanchal777@gmail.com
             </a>
           </li>

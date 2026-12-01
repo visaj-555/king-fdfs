@@ -46,7 +46,9 @@ export function Checklist() {
 
       <div className="card">
         <div className="toolbar" style={{ justifyContent: 'space-between' }}>
-          <h3 style={{ margin: 0, color: 'var(--gold-light)' }}>Tasks</h3>
+          <h3 className="section-title" style={{ margin: 0 }}>
+            Tasks
+          </h3>
           <div className="actions">
             <button
               type="button"

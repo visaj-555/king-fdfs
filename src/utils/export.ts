@@ -5,13 +5,13 @@ import { SEAT_MAP } from '../data/seatingConfig';
 import type { Allocation, AppData, Task } from '../types';
 
 function brandHeader(doc: jsPDF, subtitle: string) {
-  doc.setFillColor(9, 9, 9);
+  doc.setFillColor(5, 5, 6);
   doc.rect(0, 0, doc.internal.pageSize.getWidth(), 28, 'F');
-  doc.setTextColor(212, 175, 55);
+  doc.setTextColor(229, 9, 20);
   doc.setFontSize(16);
   doc.text('KING', 14, 12);
   doc.setFontSize(9);
-  doc.setTextColor(241, 215, 122);
+  doc.setTextColor(255, 107, 115);
   doc.text('FIRST DAY FIRST SHOW · INOX HIMALAYA MALL | AHMEDABAD', 14, 20);
   doc.setTextColor(200, 200, 200);
   doc.setFontSize(8);
@@ -66,7 +66,7 @@ export function exportSeatsPdf(data: AppData, stats: {
       a.notes ?? '',
     ]),
     styles: { fontSize: 8 },
-    headStyles: { fillColor: [212, 175, 55], textColor: [9, 9, 9] },
+    headStyles: { fillColor: [229, 9, 20], textColor: [255, 255, 255] },
   });
   doc.save(`KING-Seats-${Date.now()}.pdf`);
 }
@@ -118,7 +118,7 @@ export function exportChecklistPdf(tasks: Task[]) {
       t.notes ?? t.description ?? '',
     ]),
     styles: { fontSize: 8 },
-    headStyles: { fillColor: [212, 175, 55], textColor: [9, 9, 9] },
+    headStyles: { fillColor: [229, 9, 20], textColor: [255, 255, 255] },
   });
   doc.save(`KING-Checklist-${Date.now()}.pdf`);
 }
@@ -174,7 +174,7 @@ export function exportDashboardPdf(
       ['Checklist Completion %', `${taskStats.completion}%`],
     ],
     styles: { fontSize: 10 },
-    headStyles: { fillColor: [212, 175, 55], textColor: [9, 9, 9] },
+    headStyles: { fillColor: [229, 9, 20], textColor: [255, 255, 255] },
   });
   doc.save(`KING-Dashboard-${Date.now()}.pdf`);
 }

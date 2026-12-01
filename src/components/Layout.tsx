@@ -4,7 +4,7 @@ import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 
 const titles: Record<string, { title: string; subtitle: string }> = {
-  '/': { title: 'Dashboard', subtitle: 'KING FDFS live overview' },
+  '/': { title: 'Command Center', subtitle: 'KING FDFS · live overview' },
   '/seats': { title: 'Seat Booking', subtitle: 'INOX Himalaya Mall allocation' },
   '/checklist': { title: 'Event Checklist', subtitle: 'FDFS task management' },
   '/notes': { title: 'Notes', subtitle: 'General event notes' },

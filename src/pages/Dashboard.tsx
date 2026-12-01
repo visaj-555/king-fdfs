@@ -1,4 +1,4 @@
-import { FileDown } from 'lucide-react';
+import { CalendarDays, FileDown } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import poster1 from '../assets/poster-1.jpg';
 import poster2 from '../assets/poster-2.jpeg';
@@ -16,6 +16,25 @@ export function Dashboard() {
 
   return (
     <div className="grid" style={{ gap: '1.25rem' }}>
+      <section className="dashboard-hero" aria-label="KING FDFS hero">
+        <div className="dashboard-hero-media" aria-hidden>
+          <img src={poster1} alt="" />
+        </div>
+        <div className="dashboard-hero-copy">
+          <p className="dashboard-hero-kicker">First Day First Show</p>
+          <h2 className="dashboard-hero-title">
+            K<span>I</span>NG
+          </h2>
+          <p className="dashboard-hero-meta">
+            Live seat & event command center for INOX Himalaya Mall, Ahmedabad.
+          </p>
+          <div className="dashboard-hero-date">
+            <CalendarDays size={14} aria-hidden />
+            24 DEC 2026 · Shah Rukh Khan
+          </div>
+        </div>
+      </section>
+
       <div className="grid grid-2">
         <div className="hero-banner">
           <img src={poster1} alt="KING movie poster" />
@@ -34,7 +53,7 @@ export function Dashboard() {
       </div>
 
       <div className="toolbar" style={{ justifyContent: 'space-between' }}>
-        <h3 style={{ margin: 0, color: 'var(--gold-light)' }}>Live Statistics</h3>
+        <h3 className="section-title">Live Statistics</h3>
         <button
           type="button"
           className="btn btn-primary"
@@ -84,7 +103,9 @@ export function Dashboard() {
 
       <div className="grid grid-3">
         <div className="card">
-          <h3 style={{ marginTop: 0, color: 'var(--gold-light)' }}>Recent allocations</h3>
+          <h3 className="section-title" style={{ marginTop: 0 }}>
+            Recent allocations
+          </h3>
           {recentAlloc.length === 0 ? (
             <p className="empty">No allocations yet.</p>
           ) : (
@@ -98,7 +119,9 @@ export function Dashboard() {
           )}
         </div>
         <div className="card">
-          <h3 style={{ marginTop: 0, color: 'var(--gold-light)' }}>Recently updated tasks</h3>
+          <h3 className="section-title" style={{ marginTop: 0 }}>
+            Recently updated tasks
+          </h3>
           {recentTasks.length === 0 ? (
             <p className="empty">No tasks yet.</p>
           ) : (
@@ -112,7 +135,9 @@ export function Dashboard() {
           )}
         </div>
         <div className="card">
-          <h3 style={{ marginTop: 0, color: 'var(--gold-light)' }}>Important notes</h3>
+          <h3 className="section-title" style={{ marginTop: 0 }}>
+            Important notes
+          </h3>
           {importantNotes.length === 0 ? (
             <p className="empty">No notes yet.</p>
           ) : (
@@ -127,8 +152,10 @@ export function Dashboard() {
         </div>
       </div>
 
-      <div className="card">
-        <h3 style={{ marginTop: 0, color: 'var(--gold-light)' }}>Quick navigation</h3>
+      <div className="card quick-nav-card">
+        <h3 className="section-title" style={{ marginTop: 0 }}>
+          Quick navigation
+        </h3>
         <div className="actions">
           <Link className="btn btn-primary" to="/seats">
             Seat Booking

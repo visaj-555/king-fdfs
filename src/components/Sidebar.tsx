@@ -1,11 +1,13 @@
 import {
   CalendarCheck,
+  Crown,
   LayoutDashboard,
   NotebookPen,
   Settings,
   Sofa,
 } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
+import { ThemeToggle } from './ThemeToggle';
 
 const links = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -30,7 +32,12 @@ export function Sidebar({ open, onClose }: Props) {
       />
       <aside className={`sidebar${open ? ' open' : ''}`} aria-label="Main navigation">
         <div className="brand">
-          <h1 className="brand-title">KING</h1>
+          <div className="brand-crown" aria-hidden>
+            <Crown size={18} strokeWidth={2.2} />
+          </div>
+          <h1 className="brand-title">
+            K<span>I</span>NG
+          </h1>
           <p className="brand-sub">First Day First Show</p>
           <p className="brand-loc">INOX Himalaya Mall · Ahmedabad</p>
         </div>
@@ -49,6 +56,9 @@ export function Sidebar({ open, onClose }: Props) {
             </li>
           ))}
         </ul>
+        <div className="sidebar-theme">
+          <ThemeToggle />
+        </div>
         <p className="app-footer">
           © Visaj Panchal
           <br />

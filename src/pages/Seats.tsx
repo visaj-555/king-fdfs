@@ -115,7 +115,9 @@ export function Seats() {
       <div className="card">
         <div className="toolbar" style={{ justifyContent: 'space-between' }}>
           <div>
-            <h3 style={{ margin: 0, color: 'var(--gold-light)' }}>Seating Chart</h3>
+            <h3 className="section-title" style={{ margin: 0 }}>
+              Seating Chart
+            </h3>
             <p className="page-sub">INOX Himalaya Mall layout</p>
           </div>
           <div className="actions">
@@ -143,7 +145,7 @@ export function Seats() {
           onOccupiedClick={openOccupied}
         />
 
-        <div className="card" style={{ marginTop: '1rem', background: '#101010' }}>
+        <div className="card" style={{ marginTop: '1rem', background: 'var(--bg-elevated)' }}>
           <div className="toolbar" style={{ marginBottom: 0 }}>
             <div style={{ flex: 1 }}>
               <div className="stat-label">Selected ({selected.length})</div>
@@ -170,7 +172,9 @@ export function Seats() {
       </div>
 
       <div className="card">
-        <h3 style={{ marginTop: 0, color: 'var(--gold-light)' }}>Allocations</h3>
+        <h3 className="section-title" style={{ marginTop: 0 }}>
+          Allocations
+        </h3>
         <AllocationTable
           allocations={data.allocations}
           onEdit={(a) => {
