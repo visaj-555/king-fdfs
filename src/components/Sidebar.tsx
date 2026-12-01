@@ -1,0 +1,60 @@
+import {
+  CalendarCheck,
+  LayoutDashboard,
+  NotebookPen,
+  Settings,
+  Sofa,
+} from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+
+const links = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/seats', label: 'Seat Booking', icon: Sofa },
+  { to: '/checklist', label: 'Event Checklist', icon: CalendarCheck },
+  { to: '/notes', label: 'Notes', icon: NotebookPen },
+  { to: '/settings', label: 'Settings', icon: Settings },
+];
+
+interface Props {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function Sidebar({ open, onClose }: Props) {
+  return (
+    <>
+      <div
+        className={`sidebar-overlay${open ? ' show' : ''}`}
+        onClick={onClose}
+        aria-hidden={!open}
+      />
+      <aside className={`sidebar${open ? ' open' : ''}`} aria-label="Main navigation">
+        <div className="brand">
+          <h1 className="brand-title">KING</h1>
+          <p className="brand-sub">First Day First Show</p>
+          <p className="brand-loc">INOX Himalaya Mall · Ahmedabad</p>
+        </div>
+        <ul className="nav-list">
+          {links.map(({ to, label, icon: Icon, end }) => (
+            <li key={to}>
+              <NavLink
+                to={to}
+                end={end}
+                className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}
+                onClick={onClose}
+              >
+                <Icon size={18} aria-hidden />
+                <span>{label}</span>
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+        <p className="app-footer">
+          © Visaj Panchal
+          <br />
+          <a href="mailto:visajpanchal777@gmail.com">visajpanchal777@gmail.com</a>
+        </p>
+      </aside>
+    </>
+  );
+}

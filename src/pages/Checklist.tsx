@@ -1,0 +1,118 @@
+import { FileDown, FileSpreadsheet, Plus } from 'lucide-react';
+import { useState } from 'react';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { StatCard } from '../components/StatCard';
+import { TaskModal, type TaskFormValues } from '../components/TaskModal';
+import { TaskTable } from '../components/TaskTable';
+import { useToast } from '../components/Toast';
+import { useApp } from '../context/AppContext';
+import type { Task, TaskStatus } from '../types';
+import { exportChecklistExcel, exportChecklistPdf } from '../utils/export';
+
+export function Checklist() {
+  const { data, taskStats, addTask, updateTask, deleteTask, addCategory } = useApp();
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<Task | null>(null);
+  const [confirmId, setConfirmId] = useState<string | null>(null);
+
+  const submit = (values: TaskFormValues) => {
+    if (editing) {
+      updateTask(editing.id, values);
+      toast('Task updated');
+    } else {
+      addTask(values);
+      toast('Task added');
+    }
+    setOpen(false);
+    setEditing(null);
+  };
+
+  return (
+    <div className="grid" style={{ gap: '1.25rem' }}>
+      <div className="grid grid-5" style={{ display: 'grid', gap: '1rem' }}>
+        <StatCard label="Total" value={taskStats.total} />
+        <StatCard label="Todo" value={taskStats.todo} />
+        <StatCard label="In Progress" value={taskStats.inProgress} />
+        <StatCard label="Done" value={taskStats.done} />
+        <StatCard label="Completion" value={`${taskStats.completion}%`} />
+      </div>
+      <div className="card">
+        <div className="stat-label">Completion</div>
+        <div className="progress">
+          <span style={{ width: `${taskStats.completion}%` }} />
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="toolbar" style={{ justifyContent: 'space-between' }}>
+          <h3 style={{ margin: 0, color: 'var(--gold-light)' }}>Tasks</h3>
+          <div className="actions">
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => exportChecklistPdf(data.tasks)}
+            >
+              <FileDown size={16} /> PDF
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => exportChecklistExcel(data.tasks)}
+            >
+              <FileSpreadsheet size={16} /> Excel
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => {
+                setEditing(null);
+                setOpen(true);
+              }}
+            >
+              <Plus size={16} /> Add Task
+            </button>
+          </div>
+        </div>
+
+        <TaskTable
+          tasks={data.tasks}
+          onEdit={(t) => {
+            setEditing(t);
+            setOpen(true);
+          }}
+          onDelete={(id) => setConfirmId(id)}
+          onStatus={(id, status: TaskStatus) => {
+            updateTask(id, { status });
+            toast('Status updated');
+          }}
+        />
+      </div>
+
+      <TaskModal
+        open={open}
+        categories={data.categories}
+        initial={editing}
+        onClose={() => {
+          setOpen(false);
+          setEditing(null);
+        }}
+        onSubmit={submit}
+        onAddCategory={addCategory}
+      />
+
+      <ConfirmDialog
+        open={!!confirmId}
+        title="Delete task?"
+        message="This cannot be undone."
+        confirmLabel="Delete"
+        onCancel={() => setConfirmId(null)}
+        onConfirm={() => {
+          if (confirmId) deleteTask(confirmId);
+          setConfirmId(null);
+          toast('Task deleted');
+        }}
+      />
+    </div>
+  );
+}
