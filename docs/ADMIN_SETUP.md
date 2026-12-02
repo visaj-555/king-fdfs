@@ -11,7 +11,9 @@ VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
 VITE_SUPABASE_PUBLISHABLE_KEY=your_publishable_key
 ```
 
-Vercel: add the same two variables in Project Settings → Environment Variables.
+Vercel: add the same two variables in Project Settings → Environment Variables
+(Production + Preview), then **Redeploy**. Vite embeds `VITE_*` at build time — adding
+vars without redeploying leaves a blank site.
 
 ## Database
 

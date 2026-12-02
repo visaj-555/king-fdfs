@@ -8,7 +8,7 @@ import {
   Ticket,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
-import crownAsset from "../assets/Blood-Red Paint Splash Crown.png";
+import crownAsset from "../assets/crown.webp";
 import { useAuth } from "../context/AuthContext";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -45,6 +45,9 @@ export function Sidebar({ open, onClose }: Props) {
             src={crownAsset}
             alt=""
             className="brand-crown-img"
+            width={52}
+            height={52}
+            decoding="async"
             aria-hidden
           />
           <h1 className="brand-title">

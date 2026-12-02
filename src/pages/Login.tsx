@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { supabaseConfigError } from '../lib/supabase';
 
 export function Login() {
   const { session, isAdmin, loading, signIn } = useAuth();
@@ -17,6 +18,10 @@ export function Login() {
         className="card login-card"
         onSubmit={(e) => {
           e.preventDefault();
+          if (supabaseConfigError) {
+            setError(supabaseConfigError);
+            return;
+          }
           setBusy(true);
           setError('');
           void signIn(email, password).then((res) => {
@@ -29,6 +34,11 @@ export function Login() {
           KING FDFS Admin
         </h1>
         <p className="page-sub">INOX Himalaya Mall · Ahmedabad</p>
+        {supabaseConfigError ? (
+          <p role="alert" style={{ color: 'var(--danger)', margin: 0 }}>
+            {supabaseConfigError}
+          </p>
+        ) : null}
         <div className="field">
           <label htmlFor="admin-email">Email</label>
           <input

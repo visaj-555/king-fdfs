@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
-import crownAsset from '../assets/Blood-Red Paint Splash Crown.png';
-import kingPoster from '../assets/Blood-Dripped KING Poster.png';
+import crownAsset from '../assets/crown.webp';
+import kingPoster from '../assets/king-title.webp';
 import dateAsset from '../assets/Distressed Red Date on Black.png';
 import pvrLogo from '../assets/pvr-inox-logo.png';
 import srkLogo from '../assets/srk-warriors-logo.png';
@@ -39,6 +39,9 @@ export function KingTicket({ ticket, ticketRef }: Props) {
                 src={srkLogo}
                 alt="SRK Warriors Ahmedabad"
                 className="king-ticket-srk"
+                width={64}
+                height={64}
+                decoding="async"
               />
               <div>
                 <p className="king-ticket-club">SRK Warriors</p>
@@ -49,12 +52,18 @@ export function KingTicket({ ticket, ticketRef }: Props) {
               src={crownAsset}
               alt=""
               className="king-ticket-crown"
+              width={160}
+              height={160}
+              decoding="async"
               aria-hidden
             />
             <img
               src={pvrLogo}
               alt="PVR INOX"
               className="king-ticket-pvr"
+              width={140}
+              height={40}
+              decoding="async"
             />
           </header>
 
@@ -63,11 +72,18 @@ export function KingTicket({ ticket, ticketRef }: Props) {
               src={kingPoster}
               alt="KING"
               className="king-ticket-title-art"
+              width={520}
+              height={160}
+              decoding="async"
             />
             <img
               src={dateAsset}
               alt="24.12.26"
               className="king-ticket-date-art"
+              width={360}
+              height={80}
+              loading="lazy"
+              decoding="async"
             />
             <p className="king-ticket-tagline">First Day First Show</p>
           </div>

@@ -1,6 +1,6 @@
 import { Crown, Sun } from "lucide-react";
 import { useRef, useState } from "react";
-import poster1 from "../assets/poster-1.jpg";
+import poster1 from "../assets/poster-1.webp";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useToast } from "../components/Toast";
 import { useApp } from "../context/AppContext";
@@ -114,7 +114,7 @@ export function Settings() {
           Application
         </h3>
         <div className="hero-banner" style={{ marginBottom: 16 }}>
-          <img src={poster1} alt="KING" />
+          <img src={poster1} alt="KING" loading="lazy" decoding="async" />
           <div className="hero-copy">
             <h2>KING FDFS</h2>
             <p>Management dashboard</p>

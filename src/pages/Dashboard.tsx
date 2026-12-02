@@ -1,8 +1,8 @@
 import { CalendarDays, FileDown } from "lucide-react";
 import { Link } from "react-router-dom";
-import kingTitle from "../assets/Blood-Dripped KING Poster.png";
-import poster1 from "../assets/poster-1.jpg";
-import poster2 from "../assets/poster-2.jpeg";
+import kingTitle from "../assets/king-title.webp";
+import poster1 from "../assets/poster-1.webp";
+import poster2 from "../assets/poster-2.webp";
 import { StatCard } from "../components/StatCard";
 import { useApp } from "../context/AppContext";
 import { exportDashboardPdf } from "../utils/export";
@@ -19,7 +19,12 @@ export function Dashboard() {
     <div className="grid" style={{ gap: "1.25rem" }}>
       <section className="dashboard-hero" aria-label="KING FDFS hero">
         <div className="dashboard-hero-media" aria-hidden>
-          <img src={poster1} alt="" />
+          <img
+            src={poster1}
+            alt=""
+            decoding="async"
+            fetchPriority="high"
+          />
         </div>
         <div className="dashboard-hero-copy">
           <p className="dashboard-hero-kicker">First Day First Show</p>
@@ -28,6 +33,8 @@ export function Dashboard() {
               src={kingTitle}
               alt="KING"
               className="dashboard-hero-king-img"
+              decoding="async"
+              fetchPriority="high"
             />
           </h2>
           <p className="dashboard-hero-meta">
@@ -42,14 +49,24 @@ export function Dashboard() {
 
       <div className="grid grid-2">
         <div className="hero-banner">
-          <img src={poster1} alt="KING movie poster" />
+          <img
+            src={poster1}
+            alt="KING movie poster"
+            loading="lazy"
+            decoding="async"
+          />
           <div className="hero-copy">
             <h2>KING</h2>
             <p>First Day First Show · INOX Himalaya Mall</p>
           </div>
         </div>
         <div className="hero-banner">
-          <img src={poster2} alt="KING action poster" />
+          <img
+            src={poster2}
+            alt="KING action poster"
+            loading="lazy"
+            decoding="async"
+          />
           <div className="hero-copy">
             <h2>24 DEC 2026</h2>
             <p>Shah Rukh Khan · Siddharth Anand</p>
