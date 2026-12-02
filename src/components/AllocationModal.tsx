@@ -9,8 +9,6 @@ export interface AllocationFormValues {
   paymentStatus: PaymentStatus;
   beverages: boolean;
   merchandise: boolean;
-  screenNumber: string;
-  showTime: string;
   notes: string;
   status: SeatStatus;
 }
@@ -34,8 +32,6 @@ const empty = (): AllocationFormValues => ({
   paymentStatus: 'Pending',
   beverages: false,
   merchandise: false,
-  screenNumber: '',
-  showTime: '',
   notes: '',
   status: 'allocated',
 });
@@ -63,8 +59,6 @@ export function AllocationModal({
         paymentStatus: initial.paymentStatus,
         beverages: Boolean(initial.beverages),
         merchandise: Boolean(initial.merchandise),
-        screenNumber: initial.screenNumber ?? '',
-        showTime: initial.showTime ?? '',
         notes: initial.notes ?? '',
         status: initialStatus ?? 'allocated',
       });
@@ -143,26 +137,6 @@ export function AllocationModal({
                 <option>Paid</option>
                 <option>Not Applicable</option>
               </select>
-            </div>
-          </div>
-          <div className="grid grid-2">
-            <div className="field">
-              <label htmlFor="screenNumber">Screen Number</label>
-              <input
-                id="screenNumber"
-                value={form.screenNumber}
-                onChange={(e) => setForm((f) => ({ ...f, screenNumber: e.target.value }))}
-                placeholder="e.g. Audi 3"
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="showTime">Show Time</label>
-              <input
-                id="showTime"
-                value={form.showTime}
-                onChange={(e) => setForm((f) => ({ ...f, showTime: e.target.value }))}
-                placeholder="e.g. 10:00 AM"
-              />
             </div>
           </div>
           {initial ? (

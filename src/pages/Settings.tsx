@@ -70,8 +70,8 @@ export function Settings() {
           Data management
         </h3>
         <p style={{ color: "var(--muted)", fontSize: 14 }}>
-          LocalStorage only — data stays on this browser and does not sync
-          across devices.
+          Seats and bookings sync via Supabase. Checklist/notes backup below is
+          still local to this browser.
         </p>
         <div className="actions">
           <button
@@ -131,7 +131,8 @@ export function Settings() {
           <li>KING · First Day First Show</li>
           <li>INOX Himalaya Mall · Ahmedabad</li>
           <li>Capacity: {TOTAL_CAPACITY} seats</li>
-          <li>Storage: LocalStorage (versioned)</li>
+          <li>Bookings: Supabase (realtime)</li>
+          <li>Tasks/Notes: LocalStorage</li>
           <li>Version: 1.0.0</li>
           <li>© Visaj Panchal</li>
           <li>

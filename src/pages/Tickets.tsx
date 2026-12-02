@@ -106,20 +106,21 @@ export function Tickets() {
       return;
     }
     setSaving(true);
-    const res = updateAllocation(selectedAllocation.id, {
+    void updateAllocation(selectedAllocation.id, {
       screenNumber,
       showTime,
+    }).then((res) => {
+      setSaving(false);
+      if (!res.ok) {
+        toast(res.error ?? "Could not save");
+        return;
+      }
+      toast(
+        selectedAllocation.screenNumber || selectedAllocation.showTime
+          ? "Screen & show time updated"
+          : "Screen & show time saved",
+      );
     });
-    setSaving(false);
-    if (!res.ok) {
-      toast(res.error ?? "Could not save");
-      return;
-    }
-    toast(
-      selectedAllocation.screenNumber || selectedAllocation.showTime
-        ? "Screen & show time updated"
-        : "Screen & show time saved",
-    );
   };
 
   const runDownload = async (format: "png" | "pdf") => {

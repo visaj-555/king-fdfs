@@ -1,6 +1,7 @@
 import {
   CalendarCheck,
   LayoutDashboard,
+  LogOut,
   NotebookPen,
   Settings,
   Sofa,
@@ -8,6 +9,7 @@ import {
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import crownAsset from "../assets/Blood-Red Paint Splash Crown.png";
+import { useAuth } from "../context/AuthContext";
 import { ThemeToggle } from "./ThemeToggle";
 
 const links = [
@@ -25,6 +27,8 @@ interface Props {
 }
 
 export function Sidebar({ open, onClose }: Props) {
+  const { user, signOut } = useAuth();
+
   return (
     <>
       <div
@@ -68,9 +72,21 @@ export function Sidebar({ open, onClose }: Props) {
         </ul>
         <div className="sidebar-theme">
           <ThemeToggle />
+          <button
+            type="button"
+            className="btn btn-ghost btn-sm"
+            style={{ width: "100%", marginTop: "0.5rem" }}
+            onClick={() => {
+              onClose();
+              void signOut();
+            }}
+          >
+            <LogOut size={16} aria-hidden />
+            Sign out
+          </button>
         </div>
         <p className="app-footer">
-          Admin — MIZAN
+          Admin — {user?.email ?? "MIZAN"}
           <br />
           © Visaj Panchal
           <br />

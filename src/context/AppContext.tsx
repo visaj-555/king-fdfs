@@ -8,6 +8,14 @@ import {
   type ReactNode,
 } from 'react';
 import { TOTAL_CAPACITY } from '../data/seatingConfig';
+import {
+  fetchBookingState,
+  rpcAllocate,
+  rpcCancel,
+  rpcMarkSold,
+  rpcUpdateBooking,
+} from '../lib/bookings';
+import { supabase } from '../lib/supabase';
 import type {
   Allocation,
   AppData,
@@ -17,11 +25,13 @@ import type {
 } from '../types';
 import {
   createDefaultData,
+  createDefaultSeats,
   loadData,
   saveData,
   uid,
   validateAppData,
 } from '../utils/storage';
+import { useAuth } from './AuthContext';
 
 interface AllocateInput {
   personName: string;
@@ -37,8 +47,12 @@ interface AllocateInput {
   status?: SeatStatus;
 }
 
+type AsyncResult = Promise<{ ok: boolean; error?: string }>;
+
 interface AppContextValue {
   data: AppData;
+  loading: boolean;
+  syncError: string | null;
   seatStats: {
     total: number;
     available: number;
@@ -53,14 +67,15 @@ interface AppContextValue {
     done: number;
     completion: number;
   };
-  allocateSeats: (input: AllocateInput) => { ok: boolean; error?: string };
+  refreshBookings: () => Promise<void>;
+  allocateSeats: (input: AllocateInput) => AsyncResult;
   updateAllocation: (
     id: string,
     patch: Partial<Omit<Allocation, 'id' | 'createdAt'>> & { status?: SeatStatus }
-  ) => { ok: boolean; error?: string };
-  markSold: (allocationId: string) => void;
-  releaseAllocation: (allocationId: string) => void;
-  deleteAllocation: (allocationId: string) => void;
+  ) => AsyncResult;
+  markSold: (allocationId: string) => AsyncResult;
+  releaseAllocation: (allocationId: string) => AsyncResult;
+  deleteAllocation: (allocationId: string) => AsyncResult;
   addTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => void;
   updateTask: (id: string, patch: Partial<Task>) => void;
   deleteTask: (id: string) => void;
@@ -75,12 +90,76 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
+function localSlice(data: AppData): Pick<AppData, 'tasks' | 'categories' | 'notes' | 'version'> {
+  return {
+    version: data.version,
+    tasks: data.tasks,
+    categories: data.categories,
+    notes: data.notes,
+  };
+}
+
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<AppData>(() => loadData());
+  const { session, isAdmin } = useAuth();
+  const local = useMemo(() => loadData(), []);
+  const [data, setData] = useState<AppData>(() => ({
+    ...createDefaultData(),
+    ...localSlice(local),
+    seats: createDefaultSeats(),
+    allocations: [],
+  }));
+  const [loading, setLoading] = useState(true);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   useEffect(() => {
-    saveData(data);
-  }, [data]);
+    saveData({
+      ...createDefaultData(),
+      ...localSlice(data),
+      seats: createDefaultSeats(),
+      allocations: [],
+    });
+  }, [data.tasks, data.notes, data.categories, data.version]);
+
+  const refreshBookings = useCallback(async () => {
+    if (!session || !isAdmin) {
+      setData((prev) => ({
+        ...prev,
+        seats: createDefaultSeats(),
+        allocations: [],
+      }));
+      setLoading(false);
+      return;
+    }
+    try {
+      const next = await fetchBookingState();
+      setData((prev) => ({ ...prev, seats: next.seats, allocations: next.allocations }));
+      setSyncError(null);
+    } catch (e) {
+      setSyncError(e instanceof Error ? e.message : 'Sync failed');
+    } finally {
+      setLoading(false);
+    }
+  }, [session, isAdmin]);
+
+  useEffect(() => {
+    void refreshBookings();
+  }, [refreshBookings]);
+
+  useEffect(() => {
+    if (!session || !isAdmin) return;
+    const channel = supabase
+      .channel('king-fdfs-bookings')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'seats' }, () => {
+        void refreshBookings();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
+        void refreshBookings();
+      })
+      .subscribe();
+    return () => {
+      void supabase.removeChannel(channel);
+    };
+  }, [session, isAdmin, refreshBookings]);
 
   const seatStats = useMemo(() => {
     const values = Object.values(data.seats);
@@ -101,162 +180,41 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return { total, todo, inProgress, done, completion };
   }, [data.tasks]);
 
-  const allocateSeats = useCallback((input: AllocateInput) => {
-    if (!input.personName.trim()) return { ok: false, error: 'Name is required' };
-    if (!input.seatIds.length) return { ok: false, error: 'Select at least one seat' };
-
-    let error: string | undefined;
-    setData((prev) => {
-      for (const id of input.seatIds) {
-        if (!prev.seats[id]) {
-          error = `Invalid seat ${id}`;
-          return prev;
-        }
-        if (prev.seats[id].status !== 'available') {
-          error = `Seat ${id} is not available`;
-          return prev;
-        }
-      }
-      const now = new Date().toISOString();
-      const allocation: Allocation = {
-        id: uid(),
-        personName: input.personName.trim(),
-        contact: input.contact?.trim() || undefined,
-        seatIds: [...input.seatIds],
-        allocationDate: input.allocationDate || now.slice(0, 10),
-        paymentStatus: input.paymentStatus,
-        beverages: Boolean(input.beverages),
-        merchandise: Boolean(input.merchandise),
-        screenNumber: input.screenNumber?.trim() || undefined,
-        showTime: input.showTime?.trim() || undefined,
-        notes: input.notes?.trim() || undefined,
-        createdAt: now,
-        updatedAt: now,
-      };
-      const status: SeatStatus = input.status ?? 'allocated';
-      const seats = { ...prev.seats };
-      for (const id of input.seatIds) {
-        seats[id] = { status, allocationId: allocation.id };
-      }
-      return {
-        ...prev,
-        seats,
-        allocations: [allocation, ...prev.allocations],
-      };
-    });
-    return error ? { ok: false, error } : { ok: true };
-  }, []);
+  const allocateSeats = useCallback(async (input: AllocateInput) => {
+    const res = await rpcAllocate(input);
+    if (res.ok) await refreshBookings();
+    return res;
+  }, [refreshBookings]);
 
   const updateAllocation = useCallback(
-    (
+    async (
       id: string,
       patch: Partial<Omit<Allocation, 'id' | 'createdAt'>> & { status?: SeatStatus }
     ) => {
-      let error: string | undefined;
-      setData((prev) => {
-        const existing = prev.allocations.find((a) => a.id === id);
-        if (!existing) {
-          error = 'Allocation not found';
-          return prev;
-        }
-        const nextSeatIds = patch.seatIds ?? existing.seatIds;
-        const seats = { ...prev.seats };
-
-        // Release old seats first
-        for (const sid of existing.seatIds) {
-          if (seats[sid]?.allocationId === id) {
-            seats[sid] = { status: 'available' };
-          }
-        }
-        // Validate new seats
-        for (const sid of nextSeatIds) {
-          if (!seats[sid]) {
-            error = `Invalid seat ${sid}`;
-            return prev;
-          }
-          if (seats[sid].status !== 'available' && seats[sid].allocationId !== id) {
-            error = `Seat ${sid} is not available`;
-            return prev;
-          }
-        }
-        if (error) return prev;
-
-        const status: SeatStatus =
-          patch.status ??
-          (existing.seatIds[0] ? prev.seats[existing.seatIds[0]]?.status : 'allocated') ??
-          'allocated';
-
-        for (const sid of nextSeatIds) {
-          seats[sid] = { status, allocationId: id };
-        }
-
-        const now = new Date().toISOString();
-        const allocations = prev.allocations.map((a) =>
-          a.id === id
-            ? {
-                ...a,
-                personName: patch.personName?.trim() ?? a.personName,
-                contact: patch.contact !== undefined ? patch.contact?.trim() || undefined : a.contact,
-                seatIds: nextSeatIds,
-                allocationDate: patch.allocationDate ?? a.allocationDate,
-                paymentStatus: patch.paymentStatus ?? a.paymentStatus,
-                beverages: patch.beverages ?? a.beverages,
-                merchandise: patch.merchandise ?? a.merchandise,
-                screenNumber:
-                  patch.screenNumber !== undefined
-                    ? patch.screenNumber.trim() || undefined
-                    : a.screenNumber,
-                showTime:
-                  patch.showTime !== undefined
-                    ? patch.showTime.trim() || undefined
-                    : a.showTime,
-                notes: patch.notes !== undefined ? patch.notes?.trim() || undefined : a.notes,
-                updatedAt: now,
-              }
-            : a
-        );
-        return { ...prev, seats, allocations };
-      });
-      return error ? { ok: false, error } : { ok: true };
+      const res = await rpcUpdateBooking(id, patch);
+      if (res.ok) await refreshBookings();
+      return res;
     },
-    []
+    [refreshBookings]
   );
 
-  const markSold = useCallback((allocationId: string) => {
-    setData((prev) => {
-      const alloc = prev.allocations.find((a) => a.id === allocationId);
-      if (!alloc) return prev;
-      const seats = { ...prev.seats };
-      for (const sid of alloc.seatIds) {
-        seats[sid] = { status: 'sold', allocationId };
-      }
-      return {
-        ...prev,
-        seats,
-        allocations: prev.allocations.map((a) =>
-          a.id === allocationId ? { ...a, updatedAt: new Date().toISOString() } : a
-        ),
-      };
-    });
-  }, []);
+  const markSold = useCallback(
+    async (allocationId: string) => {
+      const res = await rpcMarkSold(allocationId);
+      if (res.ok) await refreshBookings();
+      return res;
+    },
+    [refreshBookings]
+  );
 
-  const releaseAllocation = useCallback((allocationId: string) => {
-    setData((prev) => {
-      const alloc = prev.allocations.find((a) => a.id === allocationId);
-      if (!alloc) return prev;
-      const seats = { ...prev.seats };
-      for (const sid of alloc.seatIds) {
-        if (seats[sid]?.allocationId === allocationId) {
-          seats[sid] = { status: 'available' };
-        }
-      }
-      return {
-        ...prev,
-        seats,
-        allocations: prev.allocations.filter((a) => a.id !== allocationId),
-      };
-    });
-  }, []);
+  const releaseAllocation = useCallback(
+    async (allocationId: string) => {
+      const res = await rpcCancel(allocationId);
+      if (res.ok) await refreshBookings();
+      return res;
+    },
+    [refreshBookings]
+  );
 
   const deleteAllocation = releaseAllocation;
 
@@ -328,11 +286,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const parsed = JSON.parse(json) as AppData;
       if (!validateAppData(parsed)) return { ok: false, error: 'Invalid data format' };
-      const seats = createDefaultData().seats;
-      for (const [id, state] of Object.entries(parsed.seats ?? {})) {
-        if (seats[id]) seats[id] = state;
-      }
-      setData({ ...parsed, seats, version: 1 });
+      setData((prev) => ({
+        ...prev,
+        tasks: parsed.tasks ?? [],
+        categories: parsed.categories?.length ? parsed.categories : prev.categories,
+        notes: parsed.notes ?? [],
+      }));
       return { ok: true };
     } catch {
       return { ok: false, error: 'Invalid JSON' };
@@ -340,13 +299,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const resetData = useCallback(() => {
-    setData(createDefaultData());
+    const fresh = createDefaultData();
+    setData((prev) => ({
+      ...prev,
+      tasks: fresh.tasks,
+      categories: fresh.categories,
+      notes: fresh.notes,
+    }));
   }, []);
 
   const value: AppContextValue = {
     data,
+    loading,
+    syncError,
     seatStats,
     taskStats,
+    refreshBookings,
     allocateSeats,
     updateAllocation,
     markSold,

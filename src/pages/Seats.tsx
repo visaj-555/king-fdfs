@@ -67,47 +67,45 @@ export function Seats() {
   };
 
   const handleSubmit = (values: AllocationFormValues) => {
-    if (editing) {
-      const res = updateAllocation(editing.id, {
-        personName: values.personName,
-        contact: values.contact,
-        seatIds: values.seatIds,
-        allocationDate: values.allocationDate,
-        paymentStatus: values.paymentStatus,
-        beverages: values.beverages,
-        merchandise: values.merchandise,
-        screenNumber: values.screenNumber,
-        showTime: values.showTime,
-        notes: values.notes,
-        status: values.status,
-      });
-      if (!res.ok) {
-        toast(res.error ?? 'Update failed');
-        return;
+    void (async () => {
+      if (editing) {
+        const res = await updateAllocation(editing.id, {
+          personName: values.personName,
+          contact: values.contact,
+          seatIds: values.seatIds,
+          allocationDate: values.allocationDate,
+          paymentStatus: values.paymentStatus,
+          beverages: values.beverages,
+          merchandise: values.merchandise,
+          notes: values.notes,
+          status: values.status,
+        });
+        if (!res.ok) {
+          toast(res.error ?? 'Update failed');
+          return;
+        }
+        toast('Allocation updated');
+      } else {
+        const res = await allocateSeats({
+          personName: values.personName,
+          contact: values.contact,
+          seatIds: values.seatIds,
+          allocationDate: values.allocationDate,
+          paymentStatus: values.paymentStatus,
+          beverages: values.beverages,
+          merchandise: values.merchandise,
+          notes: values.notes,
+        });
+        if (!res.ok) {
+          toast(res.error ?? 'Allocation failed');
+          return;
+        }
+        toast('Seats allocated');
+        setSelected([]);
       }
-      toast('Allocation updated');
-    } else {
-      const res = allocateSeats({
-        personName: values.personName,
-        contact: values.contact,
-        seatIds: values.seatIds,
-        allocationDate: values.allocationDate,
-        paymentStatus: values.paymentStatus,
-        beverages: values.beverages,
-        merchandise: values.merchandise,
-        screenNumber: values.screenNumber,
-        showTime: values.showTime,
-        notes: values.notes,
-      });
-      if (!res.ok) {
-        toast(res.error ?? 'Allocation failed');
-        return;
-      }
-      toast('Seats allocated');
-      setSelected([]);
-    }
-    setModalOpen(false);
-    setEditing(null);
+      setModalOpen(false);
+      setEditing(null);
+    })();
   };
 
   return (
@@ -192,16 +190,18 @@ export function Seats() {
             setModalOpen(true);
           }}
           onSold={(id) => {
-            markSold(id);
-            toast('Marked as sold');
+            void markSold(id).then((res) =>
+              toast(res.ok ? 'Marked as sold' : (res.error ?? 'Failed'))
+            );
           }}
           onRelease={(id) =>
             setConfirm({
               title: 'Release seats?',
               message: 'This will free the seats and remove the allocation.',
               action: () => {
-                releaseAllocation(id);
-                toast('Seats released');
+                void releaseAllocation(id).then((res) =>
+                  toast(res.ok ? 'Seats released' : (res.error ?? 'Failed'))
+                );
               },
             })
           }
@@ -210,8 +210,9 @@ export function Seats() {
               title: 'Delete allocation?',
               message: 'This cannot be undone.',
               action: () => {
-                deleteAllocation(id);
-                toast('Allocation deleted');
+                void deleteAllocation(id).then((res) =>
+                  toast(res.ok ? 'Allocation deleted' : (res.error ?? 'Failed'))
+                );
               },
             })
           }
@@ -236,9 +237,10 @@ export function Seats() {
                 type="button"
                 className="btn btn-ghost btn-sm"
                 onClick={() => {
-                  markSold(editing.id);
-                  toast('Marked as sold');
-                  setModalOpen(false);
+                  void markSold(editing.id).then((res) => {
+                    toast(res.ok ? 'Marked as sold' : (res.error ?? 'Failed'));
+                    if (res.ok) setModalOpen(false);
+                  });
                 }}
               >
                 Mark Sold
@@ -247,9 +249,10 @@ export function Seats() {
                 type="button"
                 className="btn btn-danger btn-sm"
                 onClick={() => {
-                  releaseAllocation(editing.id);
-                  toast('Released');
-                  setModalOpen(false);
+                  void releaseAllocation(editing.id).then((res) => {
+                    toast(res.ok ? 'Released' : (res.error ?? 'Failed'));
+                    if (res.ok) setModalOpen(false);
+                  });
                 }}
               >
                 Release
