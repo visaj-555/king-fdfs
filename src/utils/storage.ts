@@ -32,10 +32,18 @@ export function loadData(): AppData {
     for (const [id, state] of Object.entries(parsed.seats ?? {})) {
       if (seats[id]) seats[id] = state;
     }
+    const allocations = (parsed.allocations ?? []).map((a) => ({
+      ...a,
+      beverages: Boolean(a.beverages),
+      merchandise: Boolean(a.merchandise),
+      screenNumber: a.screenNumber?.trim() || undefined,
+      showTime: a.showTime?.trim() || undefined,
+    }));
     return {
       ...createDefaultData(),
       ...parsed,
       seats,
+      allocations,
       categories: parsed.categories?.length ? parsed.categories : [...DEFAULT_CATEGORIES],
     };
   } catch {

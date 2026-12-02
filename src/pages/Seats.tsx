@@ -74,6 +74,10 @@ export function Seats() {
         seatIds: values.seatIds,
         allocationDate: values.allocationDate,
         paymentStatus: values.paymentStatus,
+        beverages: values.beverages,
+        merchandise: values.merchandise,
+        screenNumber: values.screenNumber,
+        showTime: values.showTime,
         notes: values.notes,
         status: values.status,
       });
@@ -89,6 +93,10 @@ export function Seats() {
         seatIds: values.seatIds,
         allocationDate: values.allocationDate,
         paymentStatus: values.paymentStatus,
+        beverages: values.beverages,
+        merchandise: values.merchandise,
+        screenNumber: values.screenNumber,
+        showTime: values.showTime,
         notes: values.notes,
       });
       if (!res.ok) {

@@ -55,13 +55,17 @@ export function exportSeatsPdf(data: AppData, stats: {
   );
   autoTable(doc, {
     startY: 42,
-    head: [['Person/Group', 'Contact', 'Seats', 'Total', 'Payment', 'Date', 'Notes']],
+    head: [['Person/Group', 'Contact', 'Seats', 'Total', 'Payment', 'Screen', 'Show', 'Beverages', 'Merch', 'Date', 'Notes']],
     body: data.allocations.map((a) => [
       a.personName,
       a.contact ?? '',
       groupSeatsByRow(a.seatIds),
       String(a.seatIds.length),
       a.paymentStatus,
+      a.screenNumber ?? '',
+      a.showTime ?? '',
+      a.beverages ? 'Yes' : 'No',
+      a.merchandise ? 'Yes' : 'No',
       a.allocationDate,
       a.notes ?? '',
     ]),
@@ -86,6 +90,10 @@ export function exportSeatsExcel(data: AppData, stats: {
     'Seat IDs': a.seatIds.map(seatLabel).join(', '),
     'Total Seats': a.seatIds.length,
     'Payment Status': a.paymentStatus,
+    'Screen Number': a.screenNumber ?? '',
+    'Show Time': a.showTime ?? '',
+    Beverages: a.beverages ? 'Yes' : 'No',
+    Merchandise: a.merchandise ? 'Yes' : 'No',
     'Allocation Date': a.allocationDate,
     Notes: a.notes ?? '',
   }));

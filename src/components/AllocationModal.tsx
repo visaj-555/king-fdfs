@@ -7,6 +7,10 @@ export interface AllocationFormValues {
   seatIds: string[];
   allocationDate: string;
   paymentStatus: PaymentStatus;
+  beverages: boolean;
+  merchandise: boolean;
+  screenNumber: string;
+  showTime: string;
   notes: string;
   status: SeatStatus;
 }
@@ -28,6 +32,10 @@ const empty = (): AllocationFormValues => ({
   seatIds: [],
   allocationDate: new Date().toISOString().slice(0, 10),
   paymentStatus: 'Pending',
+  beverages: false,
+  merchandise: false,
+  screenNumber: '',
+  showTime: '',
   notes: '',
   status: 'allocated',
 });
@@ -53,6 +61,10 @@ export function AllocationModal({
         seatIds: initial.seatIds,
         allocationDate: initial.allocationDate,
         paymentStatus: initial.paymentStatus,
+        beverages: Boolean(initial.beverages),
+        merchandise: Boolean(initial.merchandise),
+        screenNumber: initial.screenNumber ?? '',
+        showTime: initial.showTime ?? '',
         notes: initial.notes ?? '',
         status: initialStatus ?? 'allocated',
       });
@@ -133,6 +145,26 @@ export function AllocationModal({
               </select>
             </div>
           </div>
+          <div className="grid grid-2">
+            <div className="field">
+              <label htmlFor="screenNumber">Screen Number</label>
+              <input
+                id="screenNumber"
+                value={form.screenNumber}
+                onChange={(e) => setForm((f) => ({ ...f, screenNumber: e.target.value }))}
+                placeholder="e.g. Audi 3"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="showTime">Show Time</label>
+              <input
+                id="showTime"
+                value={form.showTime}
+                onChange={(e) => setForm((f) => ({ ...f, showTime: e.target.value }))}
+                placeholder="e.g. 10:00 AM"
+              />
+            </div>
+          </div>
           {initial ? (
             <div className="field">
               <label htmlFor="seatStatus">Seat Status</label>
@@ -146,6 +178,27 @@ export function AllocationModal({
               </select>
             </div>
           ) : null}
+          <fieldset className="check-group">
+            <legend>Add-ons</legend>
+            <label className="check-row" htmlFor="beverages">
+              <input
+                id="beverages"
+                type="checkbox"
+                checked={form.beverages}
+                onChange={(e) => setForm((f) => ({ ...f, beverages: e.target.checked }))}
+              />
+              <span>🥤 Beverages</span>
+            </label>
+            <label className="check-row" htmlFor="merchandise">
+              <input
+                id="merchandise"
+                type="checkbox"
+                checked={form.merchandise}
+                onChange={(e) => setForm((f) => ({ ...f, merchandise: e.target.checked }))}
+              />
+              <span>🧢 Merchandise</span>
+            </label>
+          </fieldset>
           <div className="field">
             <label htmlFor="notes">Notes</label>
             <textarea

@@ -103,6 +103,7 @@ export function AllocationTable({ allocations, onEdit, onSold, onRelease, onDele
                 <th>Seat Numbers</th>
                 <th>Total</th>
                 <th>Payment</th>
+                <th>Add-ons</th>
                 <th>Date</th>
                 <th>Notes</th>
                 <th>Actions</th>
@@ -132,6 +133,14 @@ export function AllocationTable({ allocations, onEdit, onSold, onRelease, onDele
                     >
                       {a.paymentStatus}
                     </span>
+                  </td>
+                  <td>
+                    {[
+                      a.beverages ? '🥤' : null,
+                      a.merchandise ? '🧢' : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' ') || '—'}
                   </td>
                   <td>{a.allocationDate}</td>
                   <td>{a.notes ?? '—'}</td>

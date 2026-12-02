@@ -23,6 +23,10 @@ export interface Allocation {
   seatIds: string[];
   allocationDate: string;
   paymentStatus: PaymentStatus;
+  beverages: boolean;
+  merchandise: boolean;
+  screenNumber?: string;
+  showTime?: string;
   notes?: string;
   createdAt: string;
   updatedAt: string;

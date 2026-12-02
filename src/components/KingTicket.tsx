@@ -7,10 +7,12 @@ import srkLogo from '../assets/srk-warriors-logo.png';
 
 export interface TicketViewModel {
   personName: string;
-  contact?: string;
   seatsLabel: string;
   seatCount: number;
-  paymentStatus?: string;
+  beverages?: boolean;
+  merchandise?: boolean;
+  screenNumber?: string;
+  showTime?: string;
   notes?: string;
   ticketCode: string;
 }
@@ -92,15 +94,15 @@ export function KingTicket({ ticket, ticketRef }: Props) {
                 </strong>
               </div>
               <div className="king-ticket-field">
-                <span className="king-ticket-label">Payment</span>
+                <span className="king-ticket-label">🖥️ Screen</span>
                 <strong className="king-ticket-value">
-                  {ticket.paymentStatus ?? '—'}
+                  {ticket.screenNumber?.trim() || '—'}
                 </strong>
               </div>
               <div className="king-ticket-field">
-                <span className="king-ticket-label">Contact</span>
+                <span className="king-ticket-label">🎬 Show Time</span>
                 <strong className="king-ticket-value">
-                  {ticket.contact?.trim() || '—'}
+                  {ticket.showTime?.trim() || '—'}
                 </strong>
               </div>
             </div>
@@ -114,6 +116,17 @@ export function KingTicket({ ticket, ticketRef }: Props) {
                 KING · FDFS · 24 December 2026
               </p>
             </div>
+
+            {ticket.beverages || ticket.merchandise ? (
+              <div className="king-ticket-addons" aria-label="Add-ons">
+                {ticket.beverages ? (
+                  <span className="king-ticket-addon on">🥤 Beverages ✓</span>
+                ) : null}
+                {ticket.merchandise ? (
+                  <span className="king-ticket-addon on">🧢 Merchandise ✓</span>
+                ) : null}
+              </div>
+            ) : null}
 
             {ticket.notes?.trim() ? (
               <p className="king-ticket-notes">{ticket.notes.trim()}</p>

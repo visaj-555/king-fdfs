@@ -29,6 +29,10 @@ interface AllocateInput {
   seatIds: string[];
   allocationDate: string;
   paymentStatus: PaymentStatus;
+  beverages?: boolean;
+  merchandise?: boolean;
+  screenNumber?: string;
+  showTime?: string;
   notes?: string;
   status?: SeatStatus;
 }
@@ -121,6 +125,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         seatIds: [...input.seatIds],
         allocationDate: input.allocationDate || now.slice(0, 10),
         paymentStatus: input.paymentStatus,
+        beverages: Boolean(input.beverages),
+        merchandise: Boolean(input.merchandise),
+        screenNumber: input.screenNumber?.trim() || undefined,
+        showTime: input.showTime?.trim() || undefined,
         notes: input.notes?.trim() || undefined,
         createdAt: now,
         updatedAt: now,
@@ -192,6 +200,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
                 seatIds: nextSeatIds,
                 allocationDate: patch.allocationDate ?? a.allocationDate,
                 paymentStatus: patch.paymentStatus ?? a.paymentStatus,
+                beverages: patch.beverages ?? a.beverages,
+                merchandise: patch.merchandise ?? a.merchandise,
+                screenNumber:
+                  patch.screenNumber !== undefined
+                    ? patch.screenNumber.trim() || undefined
+                    : a.screenNumber,
+                showTime:
+                  patch.showTime !== undefined
+                    ? patch.showTime.trim() || undefined
+                    : a.showTime,
                 notes: patch.notes !== undefined ? patch.notes?.trim() || undefined : a.notes,
                 updatedAt: now,
               }

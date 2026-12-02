@@ -1,5 +1,5 @@
-import { Download, FileImage, Ticket as TicketIcon } from "lucide-react";
-import { useMemo, useRef, useState } from "react";
+import { Download, FileImage, Save, Ticket as TicketIcon } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { KingTicket, type TicketViewModel } from "../components/KingTicket";
 import { useToast } from "../components/Toast";
 import { useApp } from "../context/AppContext";
@@ -22,7 +22,7 @@ function shortCode(id: string) {
 }
 
 export function Tickets() {
-  const { data } = useApp();
+  const { data, updateAllocation } = useApp();
   const { toast } = useToast();
   const ticketRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<SourceMode>("allocation");
@@ -30,29 +30,46 @@ export function Tickets() {
     () => data.allocations[0]?.id ?? "",
   );
   const [customName, setCustomName] = useState("");
-  const [customContact, setCustomContact] = useState("");
   const [customSeats, setCustomSeats] = useState("");
   const [customCount, setCustomCount] = useState("1");
-  const [customPayment, setCustomPayment] = useState("Paid");
+  const [customBeverages, setCustomBeverages] = useState(false);
+  const [customMerchandise, setCustomMerchandise] = useState(false);
+  const [screenNumber, setScreenNumber] = useState("");
+  const [showTime, setShowTime] = useState("");
   const [customNotes, setCustomNotes] = useState("");
   const [customCode] = useState(() =>
     shortCode(`CUSTOM${Math.random().toString(36)}`),
   );
   const [busy, setBusy] = useState<"png" | "pdf" | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const selectedAllocation = useMemo(
     () => data.allocations.find((a) => a.id === allocationId) ?? null,
     [allocationId, data.allocations],
   );
 
+  const hasShowDetailsChanges = Boolean(
+    selectedAllocation &&
+      ((selectedAllocation.screenNumber ?? "") !== screenNumber.trim() ||
+        (selectedAllocation.showTime ?? "") !== showTime.trim()),
+  );
+
+  useEffect(() => {
+    if (mode !== "allocation" || !selectedAllocation) return;
+    setScreenNumber(selectedAllocation.screenNumber ?? "");
+    setShowTime(selectedAllocation.showTime ?? "");
+  }, [mode, selectedAllocation?.id]);
+
   const ticket: TicketViewModel = useMemo(() => {
     if (mode === "allocation" && selectedAllocation) {
       return {
         personName: selectedAllocation.personName,
-        contact: selectedAllocation.contact,
         seatsLabel: formatAllocationSeats(selectedAllocation),
         seatCount: selectedAllocation.seatIds.length,
-        paymentStatus: selectedAllocation.paymentStatus,
+        beverages: Boolean(selectedAllocation.beverages),
+        merchandise: Boolean(selectedAllocation.merchandise),
+        screenNumber: screenNumber.trim() || undefined,
+        showTime: showTime.trim() || undefined,
         notes: selectedAllocation.notes,
         ticketCode: shortCode(selectedAllocation.id),
       };
@@ -60,10 +77,12 @@ export function Tickets() {
     const count = Number.parseInt(customCount, 10);
     return {
       personName: customName.trim() || "Guest Warrior",
-      contact: customContact.trim() || undefined,
       seatsLabel: customSeats.trim() || "General Admission",
       seatCount: Number.isFinite(count) && count > 0 ? count : 1,
-      paymentStatus: customPayment,
+      beverages: customBeverages,
+      merchandise: customMerchandise,
+      screenNumber: screenNumber.trim() || undefined,
+      showTime: showTime.trim() || undefined,
       notes: customNotes.trim() || undefined,
       ticketCode: customCode,
     };
@@ -71,13 +90,37 @@ export function Tickets() {
     mode,
     selectedAllocation,
     customName,
-    customContact,
     customSeats,
     customCount,
-    customPayment,
+    customBeverages,
+    customMerchandise,
+    screenNumber,
+    showTime,
     customNotes,
     customCode,
   ]);
+
+  const saveShowDetails = () => {
+    if (!selectedAllocation) {
+      toast("Select an allocation first");
+      return;
+    }
+    setSaving(true);
+    const res = updateAllocation(selectedAllocation.id, {
+      screenNumber,
+      showTime,
+    });
+    setSaving(false);
+    if (!res.ok) {
+      toast(res.error ?? "Could not save");
+      return;
+    }
+    toast(
+      selectedAllocation.screenNumber || selectedAllocation.showTime
+        ? "Screen & show time updated"
+        : "Screen & show time saved",
+    );
+  };
 
   const runDownload = async (format: "png" | "pdf") => {
     if (!ticketRef.current) {
@@ -159,27 +202,62 @@ export function Tickets() {
           </div>
 
           {mode === "allocation" ? (
-            <div className="field">
-              <label htmlFor="ticket-allocation">Allocation</label>
-              {data.allocations.length ? (
-                <select
-                  id="ticket-allocation"
-                  value={allocationId}
-                  onChange={(e) => setAllocationId(e.target.value)}
-                >
-                  {data.allocations.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.personName} · {a.seatIds.length} seat
-                      {a.seatIds.length === 1 ? "" : "s"}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <p className="page-sub" role="status">
-                  No allocations yet. Allocate seats first, or switch to Custom
-                  Ticket.
-                </p>
-              )}
+            <div className="grid" style={{ gap: "0.85rem" }}>
+              <div className="field">
+                <label htmlFor="ticket-allocation">Allocation</label>
+                {data.allocations.length ? (
+                  <select
+                    id="ticket-allocation"
+                    value={allocationId}
+                    onChange={(e) => setAllocationId(e.target.value)}
+                  >
+                    {data.allocations.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.personName} · {a.seatIds.length} seat
+                        {a.seatIds.length === 1 ? "" : "s"}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <p className="page-sub" role="status">
+                    No allocations yet. Allocate seats first, or switch to Custom
+                    Ticket.
+                  </p>
+                )}
+              </div>
+              <div className="grid grid-2" style={{ gap: "0.85rem" }}>
+                <div className="field">
+                  <label htmlFor="ticket-screen">Screen Number</label>
+                  <input
+                    id="ticket-screen"
+                    value={screenNumber}
+                    onChange={(e) => setScreenNumber(e.target.value)}
+                    placeholder="e.g. Audi 3"
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor="ticket-showtime">Show Time</label>
+                  <input
+                    id="ticket-showtime"
+                    value={showTime}
+                    onChange={(e) => setShowTime(e.target.value)}
+                    placeholder="e.g. 10:00 AM"
+                  />
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={!selectedAllocation || saving || !hasShowDetailsChanges}
+                onClick={saveShowDetails}
+              >
+                <Save size={16} aria-hidden />
+                {saving
+                  ? "Saving…"
+                  : selectedAllocation?.screenNumber || selectedAllocation?.showTime
+                    ? "Update Screen & Show Time"
+                    : "Save Screen & Show Time"}
+              </button>
             </div>
           ) : (
             <div className="grid" style={{ gap: "0.85rem" }}>
@@ -194,15 +272,6 @@ export function Tickets() {
                 />
               </div>
               <div className="field">
-                <label htmlFor="ticket-contact">Contact</label>
-                <input
-                  id="ticket-contact"
-                  value={customContact}
-                  onChange={(e) => setCustomContact(e.target.value)}
-                  placeholder="Phone or email"
-                />
-              </div>
-              <div className="field">
                 <label htmlFor="ticket-seats">Seats</label>
                 <input
                   id="ticket-seats"
@@ -211,30 +280,57 @@ export function Tickets() {
                   placeholder="H: 08, 09"
                 />
               </div>
+              <div className="field">
+                <label htmlFor="ticket-count">Seat count</label>
+                <input
+                  id="ticket-count"
+                  type="number"
+                  min={1}
+                  value={customCount}
+                  onChange={(e) => setCustomCount(e.target.value)}
+                />
+              </div>
               <div className="grid grid-2" style={{ gap: "0.85rem" }}>
                 <div className="field">
-                  <label htmlFor="ticket-count">Seat count</label>
+                  <label htmlFor="ticket-screen-custom">Screen Number</label>
                   <input
-                    id="ticket-count"
-                    type="number"
-                    min={1}
-                    value={customCount}
-                    onChange={(e) => setCustomCount(e.target.value)}
+                    id="ticket-screen-custom"
+                    value={screenNumber}
+                    onChange={(e) => setScreenNumber(e.target.value)}
+                    placeholder="e.g. Audi 3"
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="ticket-payment">Payment</label>
-                  <select
-                    id="ticket-payment"
-                    value={customPayment}
-                    onChange={(e) => setCustomPayment(e.target.value)}
-                  >
-                    <option>Paid</option>
-                    <option>Pending</option>
-                    <option>Not Applicable</option>
-                  </select>
+                  <label htmlFor="ticket-showtime-custom">Show Time</label>
+                  <input
+                    id="ticket-showtime-custom"
+                    value={showTime}
+                    onChange={(e) => setShowTime(e.target.value)}
+                    placeholder="e.g. 10:00 AM"
+                  />
                 </div>
               </div>
+              <fieldset className="check-group">
+                <legend>Add-ons</legend>
+                <label className="check-row" htmlFor="ticket-beverages">
+                  <input
+                    id="ticket-beverages"
+                    type="checkbox"
+                    checked={customBeverages}
+                    onChange={(e) => setCustomBeverages(e.target.checked)}
+                  />
+                  <span>🥤 Beverages</span>
+                </label>
+                <label className="check-row" htmlFor="ticket-merchandise">
+                  <input
+                    id="ticket-merchandise"
+                    type="checkbox"
+                    checked={customMerchandise}
+                    onChange={(e) => setCustomMerchandise(e.target.checked)}
+                  />
+                  <span>🧢 Merchandise</span>
+                </label>
+              </fieldset>
               <div className="field">
                 <label htmlFor="ticket-notes">Notes</label>
                 <textarea
