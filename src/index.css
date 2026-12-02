@@ -873,9 +873,10 @@ table.data tr:hover td {
 .hero-banner img {
   width: 100%;
   height: auto;
-  max-height: 300px;
-  object-fit: cover;
-  object-position: center top;
+  max-height: 380px;
+  object-fit: contain;
+  object-position: center center;
+  background: #050506;
   filter: contrast(1.05) saturate(1.05);
   transition: transform 0.5s ease;
 }
@@ -1415,7 +1416,7 @@ table.data tr:hover td {
   }
   .hero-banner img {
     height: auto;
-    max-height: 380px;
+    max-height: 420px;
   }
   .dashboard-hero {
     grid-template-columns: 1.2fr 0.9fr;
