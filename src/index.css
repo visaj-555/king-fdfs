@@ -415,14 +415,39 @@ img {
   top: 0;
   z-index: 30;
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.65rem;
   min-height: var(--header-h);
   margin: -1rem -1rem 1rem;
   padding: 0.75rem 1rem;
+  padding-top: max(0.75rem, env(safe-area-inset-top));
   background: var(--topbar-bg);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
+}
+
+.topbar-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.topbar-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar-copy .page-title,
+.topbar-copy .page-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar-actions {
+  width: 100%;
 }
 
 .menu-btn {
@@ -1455,6 +1480,15 @@ table.data tr:hover td {
     background: transparent;
     border: none;
     backdrop-filter: none;
+    flex-direction: row;
+    align-items: center;
+  }
+  .topbar-actions {
+    width: auto;
+  }
+  .topbar-copy .page-sub {
+    display: block;
+    white-space: normal;
   }
   .grid-3 {
     grid-template-columns: repeat(3, 1fr);
@@ -1820,5 +1854,199 @@ table.data tr:hover td {
 
   .king-ticket-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* Mobile polish */
+@media (max-width: 767px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  .app-shell {
+    min-height: 100dvh;
+  }
+
+  .sidebar {
+    width: min(var(--sidebar-w), 86vw);
+    padding-top: max(1.35rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .main {
+    padding: 0.85rem;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    padding-top: calc(var(--header-h) + 0.35rem);
+  }
+
+  .topbar {
+    margin: -0.85rem -0.85rem 0.85rem;
+  }
+
+  .page-title {
+    font-size: 1.35rem;
+  }
+
+  .page-sub {
+    display: none;
+  }
+
+  .card {
+    padding: 0.9rem;
+    border-radius: 12px;
+  }
+
+  .toolbar {
+    gap: 0.55rem;
+  }
+
+  .toolbar .btn,
+  .tickets-intro .btn,
+  .topbar-actions .btn {
+    flex: 1 1 auto;
+    min-width: min(100%, 140px);
+  }
+
+  .actions {
+    width: 100%;
+  }
+
+  .actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .grid-4,
+  .grid-5 {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .theme-choice-row {
+    grid-template-columns: 1fr;
+  }
+
+  .legend {
+    gap: 0.55rem 0.75rem;
+    font-size: 0.78rem;
+  }
+
+  .seat-scroll {
+    margin: 0 -0.25rem;
+    padding: 0.35rem 0.25rem 0.75rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .seat-scroll::after {
+    content: "Swipe to see all seats →";
+    display: block;
+    margin-top: 0.45rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .seat-chart {
+    min-width: 640px;
+    gap: 0.35rem;
+  }
+
+  .seat {
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    font-size: 0.58rem;
+  }
+
+  .aisle {
+    width: 16px;
+  }
+
+  .table-wrap {
+    margin: 0 -0.15rem;
+    border-radius: 10px;
+  }
+
+  .table-wrap table.data {
+    font-size: 0.8rem;
+    min-width: 560px;
+  }
+
+  .table-wrap th,
+  .table-wrap td {
+    padding: 0.55rem 0.6rem;
+    white-space: nowrap;
+  }
+
+  .modal-backdrop {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+    padding: 1rem;
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .tickets-intro {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tickets-intro .toolbar {
+    width: 100%;
+  }
+
+  .king-ticket-stage {
+    padding: 0.2rem;
+    border-radius: 14px;
+  }
+
+  .king-ticket-body {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
+  .king-ticket-name {
+    font-size: 1.55rem;
+  }
+
+  .login-page {
+    padding: 1rem;
+    padding-top: max(1rem, env(safe-area-inset-top));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .dashboard-hero-copy {
+    padding: 1.1rem 1rem 1.25rem;
+  }
+
+  .dashboard-hero-king-img {
+    width: min(100%, 280px);
+  }
+
+  .hero-banner img {
+    max-height: 280px;
+  }
+}
+
+@media (max-width: 380px) {
+  .grid-4,
+  .grid-5 {
+    grid-template-columns: 1fr;
+  }
+
+  .seat {
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
   }
 }

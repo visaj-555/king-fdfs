@@ -11,15 +11,17 @@ interface Props {
 export function Header({ title, subtitle, onMenu, actions }: Props) {
   return (
     <header className="topbar">
-      <button type="button" className="menu-btn" onClick={onMenu} aria-label="Open menu">
-        <Menu size={20} />
-      </button>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <h2 className="page-title">{title}</h2>
-        {subtitle ? <p className="page-sub">{subtitle}</p> : null}
+      <div className="topbar-main">
+        <button type="button" className="menu-btn" onClick={onMenu} aria-label="Open menu">
+          <Menu size={20} />
+        </button>
+        <div className="topbar-copy">
+          <h2 className="page-title">{title}</h2>
+          {subtitle ? <p className="page-sub">{subtitle}</p> : null}
+        </div>
+        <ThemeToggle compact />
       </div>
-      <ThemeToggle compact />
-      {actions ? <div className="actions">{actions}</div> : null}
+      {actions ? <div className="actions topbar-actions">{actions}</div> : null}
     </header>
   );
 }
