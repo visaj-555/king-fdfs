@@ -15,9 +15,27 @@ Vercel: add the same two variables in Project Settings → Environment Variables
 
 ## Database
 
-1. Open Supabase → SQL Editor.
-2. Paste and run `supabase/migrations/001_king_fdfs_setup.sql` once.
-3. Do **not** use the service-role key in the frontend.
+**Pick one path only (do not do both blindly):**
+
+### A) Manual SQL Editor (already done)
+If you already ran `001_king_fdfs_setup.sql` in the SQL Editor, mark it applied so `db push` won’t recreate tables:
+
+```bash
+supabase migration repair --status applied 001
+```
+
+Or in SQL Editor:
+
+```sql
+INSERT INTO supabase_migrations.schema_migrations (version)
+VALUES ('001')
+ON CONFLICT DO NOTHING;
+```
+
+### B) Fresh project via CLI
+Run `supabase db push` once. The migration is idempotent (`IF NOT EXISTS` / `ON CONFLICT`).
+
+Do **not** use the service-role key in the frontend.
 
 ## Auth (exactly two admins)
 

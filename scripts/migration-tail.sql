@@ -1,4 +1,5 @@
-;
+
+ON CONFLICT (id) DO NOTHING;
 
 CREATE OR REPLACE FUNCTION public.touch_updated_at()
 RETURNS trigger
@@ -10,10 +11,12 @@ BEGIN
 END;
 $fn$;
 
+DROP TRIGGER IF EXISTS trg_bookings_updated ON public.bookings;
 CREATE TRIGGER trg_bookings_updated
 BEFORE UPDATE ON public.bookings
 FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
 
+DROP TRIGGER IF EXISTS trg_seats_updated ON public.seats;
 CREATE TRIGGER trg_seats_updated
 BEFORE UPDATE ON public.seats
 FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
@@ -223,18 +226,23 @@ ALTER TABLE public.seats ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.booking_history ENABLE ROW LEVEL SECURITY;
 
+DROP POLICY IF EXISTS admin_allowlist_select ON public.admin_allowlist;
 CREATE POLICY admin_allowlist_select ON public.admin_allowlist
   FOR SELECT TO authenticated USING (public.is_admin());
 
+DROP POLICY IF EXISTS show_select ON public.show;
 CREATE POLICY show_select ON public.show
   FOR SELECT TO authenticated USING (public.is_admin());
 
+DROP POLICY IF EXISTS seats_select ON public.seats;
 CREATE POLICY seats_select ON public.seats
   FOR SELECT TO authenticated USING (public.is_admin());
 
+DROP POLICY IF EXISTS bookings_select ON public.bookings;
 CREATE POLICY bookings_select ON public.bookings
   FOR SELECT TO authenticated USING (public.is_admin());
 
+DROP POLICY IF EXISTS booking_history_select ON public.booking_history;
 CREATE POLICY booking_history_select ON public.booking_history
   FOR SELECT TO authenticated USING (public.is_admin());
 
@@ -245,8 +253,27 @@ REVOKE INSERT, UPDATE, DELETE ON public.admin_allowlist FROM authenticated, anon
 REVOKE INSERT, UPDATE, DELETE ON public.show FROM authenticated, anon;
 GRANT SELECT ON public.seats, public.bookings, public.booking_history, public.show, public.admin_allowlist TO authenticated;
 
-ALTER PUBLICATION supabase_realtime ADD TABLE public.seats;
-ALTER PUBLICATION supabase_realtime ADD TABLE public.bookings;
+DO $fn$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.seats;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END;
+$fn$;
+
+DO $fn$
+BEGIN
+  ALTER PUBLICATION supabase_realtime ADD TABLE public.bookings;
+EXCEPTION
+  WHEN duplicate_object THEN NULL;
+END;
+$fn$;
+
+-- If this migration was already run in SQL Editor, mark it applied instead of re-running:
+--   supabase migration repair --status applied 001
+-- Or in SQL:
+--   INSERT INTO supabase_migrations.schema_migrations (version)
+--   VALUES ('001') ON CONFLICT DO NOTHING;
 
 -- MANUAL SETUP:
 -- 1) Auth: disable public sign-ups; create exactly 2 users (you + Mizan).
