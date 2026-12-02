@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useMemo, useRef } from 'react';
 import { getRowSections, ROW_ORDER, SEATING_LAYOUT } from '../data/seatingConfig';
 import type { SeatDef, SeatStatus } from '../types';
 import { Seat } from './Seat';
@@ -22,7 +23,15 @@ export function SeatingChart({
   onToggle,
   onOccupiedClick,
 }: Props) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
   const editable = useMemo(() => new Set(editableSeatIds), [editableSeatIds]);
+
+  const scrollByAmount = (direction: -1 | 1) => {
+    const node = scrollerRef.current;
+    if (!node) return;
+    const step = Math.max(160, Math.round(node.clientWidth * 0.7));
+    node.scrollBy({ left: direction * step, behavior: 'smooth' });
+  };
 
   const renderSeat = (seat: SeatDef) => {
     const status = seatStates[seat.id]?.status ?? 'available';
@@ -41,7 +50,7 @@ export function SeatingChart({
   };
 
   return (
-    <div>
+    <div className="seat-chart-root">
       <div className="legend">
         <span className="legend-item">
           <span className="legend-swatch available" /> Available
@@ -60,39 +69,67 @@ export function SeatingChart({
         </span>
       </div>
 
-      <div className="seat-scroll">
-        <div className="seat-chart" role="group" aria-label="Cinema seating chart">
-          {ROW_ORDER.map((row) => {
-            const sections = getRowSections(row);
-            const hasLeft = sections.some((s) => s.section === 'left');
-            const left = seatsFor(row, 'left');
-            const center = seatsFor(row, 'center');
-            const right = seatsFor(row, 'right');
+      <div className="seat-scroll-shell">
+        <button
+          type="button"
+          className="seat-scroll-btn seat-scroll-btn-left"
+          aria-label="Scroll seats left"
+          onClick={() => scrollByAmount(-1)}
+        >
+          <ChevronLeft size={20} aria-hidden />
+        </button>
 
-            return (
-              <div className="seat-row" key={row}>
-                <div className="seat-row-label">{row}</div>
-                <div className="seat-row-body">
-                  {hasLeft ? (
-                    <div className="seat-section">{left.map(renderSeat)}</div>
-                  ) : (
-                    <div className="seat-section" aria-hidden>
-                      {[1, 2, 3].map((i) => (
-                        <div key={i} className="seat-spacer" />
-                      ))}
-                    </div>
-                  )}
-                  <div className="aisle" aria-hidden />
-                  <div className="seat-section">{center.map(renderSeat)}</div>
-                  <div className="aisle" aria-hidden />
-                  <div className="seat-section">{right.map(renderSeat)}</div>
+        <div
+          className="seat-scroll"
+          ref={scrollerRef}
+          tabIndex={0}
+          role="region"
+          aria-label="Scrollable seating chart"
+        >
+          <div className="seat-chart" role="group" aria-label="Cinema seating chart">
+            {ROW_ORDER.map((row) => {
+              const sections = getRowSections(row);
+              const hasLeft = sections.some((s) => s.section === 'left');
+              const left = seatsFor(row, 'left');
+              const center = seatsFor(row, 'center');
+              const right = seatsFor(row, 'right');
+
+              return (
+                <div className="seat-row" key={row}>
+                  <div className="seat-row-label">{row}</div>
+                  <div className="seat-row-body">
+                    {hasLeft ? (
+                      <div className="seat-section">{left.map(renderSeat)}</div>
+                    ) : (
+                      <div className="seat-section" aria-hidden>
+                        {[1, 2, 3].map((i) => (
+                          <div key={i} className="seat-spacer" />
+                        ))}
+                      </div>
+                    )}
+                    <div className="aisle" aria-hidden />
+                    <div className="seat-section">{center.map(renderSeat)}</div>
+                    <div className="aisle" aria-hidden />
+                    <div className="seat-section">{right.map(renderSeat)}</div>
+                  </div>
                 </div>
-              </div>
-            );
-          })}
-          <div className="screen-indicator">All eyes this way please · SCREEN</div>
+              );
+            })}
+            <div className="screen-indicator">All eyes this way please · SCREEN</div>
+          </div>
         </div>
+
+        <button
+          type="button"
+          className="seat-scroll-btn seat-scroll-btn-right"
+          aria-label="Scroll seats right"
+          onClick={() => scrollByAmount(1)}
+        >
+          <ChevronRight size={20} aria-hidden />
+        </button>
       </div>
+
+      <p className="seat-scroll-hint">Swipe or use arrows to see all seats</p>
     </div>
   );
 }

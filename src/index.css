@@ -192,7 +192,6 @@ body,
 }
 
 body {
-  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -1070,28 +1069,62 @@ table.data tr:hover td {
 }
 
 /* Seating chart */
+.seat-chart-card {
+  min-width: 0;
+  overflow: visible;
+}
+
+.seat-chart-root {
+  min-width: 0;
+  width: 100%;
+}
+
+.seat-scroll-shell {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
 .seat-scroll {
-  overflow-x: auto;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: scroll;
+  overflow-y: hidden;
   -webkit-overflow-scrolling: touch;
-  padding-bottom: 0.5rem;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+  padding: 0.35rem 0.25rem 0.65rem;
+  scrollbar-width: thin;
+}
+
+.seat-scroll-btn {
+  display: none;
+}
+
+.seat-scroll-hint {
+  display: none;
 }
 
 .seat-chart {
-  min-width: 760px;
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   gap: 0.45rem;
-  padding: 0.5rem 0;
+  padding: 0.35rem 0.5rem 0.5rem;
+  min-width: max-content;
+  vertical-align: top;
 }
 
 .seat-row {
-  display: grid;
-  grid-template-columns: 28px 1fr;
-  gap: 0.5rem;
+  display: flex;
+  flex-wrap: nowrap;
   align-items: center;
+  gap: 0.5rem;
+  width: max-content;
 }
 
 .seat-row-label {
+  flex: 0 0 28px;
+  width: 28px;
   font-size: 0.75rem;
   color: var(--muted);
   text-align: center;
@@ -1100,13 +1133,18 @@ table.data tr:hover td {
 
 .seat-row-body {
   display: flex;
-  justify-content: center;
+  flex-wrap: nowrap;
+  justify-content: flex-start;
   gap: 0.35rem;
   align-items: center;
+  width: max-content;
+  flex: 0 0 auto;
 }
 
 .seat-section {
   display: flex;
+  flex-wrap: nowrap;
+  flex: 0 0 auto;
   gap: 0.28rem;
 }
 
@@ -1119,6 +1157,7 @@ table.data tr:hover td {
   width: 34px;
   height: 34px;
   min-width: 34px;
+  flex: 0 0 auto;
   border-radius: 7px;
   border: 2px solid var(--green);
   background: transparent;
@@ -1128,6 +1167,10 @@ table.data tr:hover td {
   cursor: pointer;
   padding: 0;
   position: relative;
+  /* Let horizontal swipes scroll the chart instead of sticking on the seat */
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
   transition:
     transform 0.12s ease,
     background 0.12s ease,
@@ -1181,8 +1224,10 @@ table.data tr:hover td {
 }
 
 .screen-indicator {
-  margin: 1rem auto 0.25rem;
-  width: min(420px, 80%);
+  margin: 1rem 0 0.25rem;
+  width: 100%;
+  max-width: none;
+  box-sizing: border-box;
   text-align: center;
   padding: 0.65rem 1rem;
   border-radius: 0 0 40% 40% / 0 0 60% 60%;
@@ -1872,13 +1917,9 @@ table.data tr:hover td {
 
 /* Mobile polish */
 @media (max-width: 767px) {
-  html,
-  body {
-    overflow-x: hidden;
-  }
-
   .app-shell {
     min-height: 100dvh;
+    min-width: 0;
   }
 
   .sidebar {
@@ -1888,6 +1929,7 @@ table.data tr:hover td {
   }
 
   .main {
+    min-width: 0;
     padding: 0.85rem;
     padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
     padding-top: calc(var(--header-h) + 0.35rem);
@@ -1944,17 +1986,51 @@ table.data tr:hover td {
     font-size: 0.78rem;
   }
 
-  .seat-scroll {
-    margin: 0 -0.25rem;
-    padding: 0.35rem 0.25rem 0.75rem;
-    border-radius: 12px;
-    background: rgba(255, 255, 255, 0.02);
+  .seat-scroll-shell {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 36px;
+    gap: 0.25rem;
+    align-items: stretch;
   }
 
-  .seat-scroll::after {
-    content: "Swipe to see all seats →";
+  .seat-scroll-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--card-2);
+    color: var(--white);
+    padding: 0;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  .seat-scroll-btn:active {
+    transform: scale(0.96);
+    border-color: rgba(229, 9, 20, 0.55);
+  }
+
+  .seat-scroll {
+    grid-column: 2;
+    margin: 0;
+    padding: 0.45rem 0.35rem 0.75rem;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    overflow-x: scroll;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
+    scrollbar-width: thin;
+  }
+
+  .seat-scroll-hint {
     display: block;
-    margin-top: 0.45rem;
+    margin: 0.55rem 0 0;
     font-size: 0.72rem;
     letter-spacing: 0.04em;
     color: var(--muted);
@@ -1962,19 +2038,31 @@ table.data tr:hover td {
   }
 
   .seat-chart {
-    min-width: 640px;
     gap: 0.35rem;
+    padding-right: 1rem;
+  }
+
+  .seat-row-label {
+    flex-basis: 20px;
+    width: 20px;
+  }
+
+  .seat-spacer {
+    width: 28px;
+    min-width: 28px;
+    height: 28px;
+    flex: 0 0 auto;
   }
 
   .seat {
-    width: 30px;
-    height: 30px;
-    min-width: 30px;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
     font-size: 0.58rem;
   }
 
   .aisle {
-    width: 16px;
+    width: 12px;
   }
 
   .table-wrap {
@@ -2058,8 +2146,14 @@ table.data tr:hover td {
   }
 
   .seat {
-    width: 28px;
-    height: 28px;
-    min-width: 28px;
+    width: 26px;
+    height: 26px;
+    min-width: 26px;
+  }
+
+  .seat-spacer {
+    width: 26px;
+    min-width: 26px;
+    height: 26px;
   }
 }

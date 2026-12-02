@@ -195,7 +195,7 @@ export function Seats() {
         <StatCard label="Occupancy" value={`${seatStats.occupancy}%`} />
       </div>
 
-      <div className="card">
+      <div className="card seat-chart-card">
         <div className="toolbar" style={{ justifyContent: 'space-between' }}>
           <div>
             <h3 className="section-title" style={{ margin: 0 }}>
