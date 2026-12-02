@@ -26,11 +26,27 @@ export function Seats() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<Allocation | null>(null);
   const [editStatus, setEditStatus] = useState<SeatStatus>('allocated');
+  const [seatEditId, setSeatEditId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState<{
     title: string;
     message: string;
     action: () => void;
   } | null>(null);
+
+  const seatEditing = useMemo(
+    () => data.allocations.find((a) => a.id === seatEditId) ?? null,
+    [data.allocations, seatEditId]
+  );
+
+  const chartSeatStates = useMemo(() => {
+    if (!seatEditing) return data.seats;
+    const next = { ...data.seats };
+    for (const id of seatEditing.seatIds) {
+      next[id] = { status: 'available', allocationId: seatEditing.id };
+    }
+    return next;
+  }, [data.seats, seatEditing]);
 
   const selectedLabels = useMemo(
     () =>
@@ -47,17 +63,29 @@ export function Seats() {
     setSelected((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
   };
 
+  const beginEdit = (alloc: Allocation) => {
+    const status = alloc.seatIds[0] ? data.seats[alloc.seatIds[0]]?.status : 'allocated';
+    setSeatEditId(null);
+    setEditing(alloc);
+    setEditStatus(status ?? 'allocated');
+    setSelected([...alloc.seatIds]);
+    setModalOpen(true);
+  };
+
   const openOccupied = (seatId: string) => {
+    if (seatEditId) return;
     const state = data.seats[seatId];
     if (!state?.allocationId) return;
     const alloc = data.allocations.find((a) => a.id === state.allocationId);
     if (!alloc) return;
-    setEditing(alloc);
-    setEditStatus(state.status);
-    setModalOpen(true);
+    beginEdit(alloc);
   };
 
   const openAllocate = () => {
+    if (seatEditId) {
+      toast('Finish or cancel seat editing first');
+      return;
+    }
     if (!selected.length) {
       toast('Select available seats first');
       return;
@@ -66,13 +94,59 @@ export function Seats() {
     setModalOpen(true);
   };
 
+  const startSeatEdit = () => {
+    if (!editing) return;
+    setSelected([...editing.seatIds]);
+    setSeatEditId(editing.id);
+    setModalOpen(false);
+  };
+
+  const cancelSeatEdit = () => {
+    setSeatEditId(null);
+    setSelected([]);
+    setEditing(null);
+  };
+
+  const saveSeatEdit = () => {
+    if (!seatEditing) return;
+    if (!selected.length) {
+      toast('Select at least one seat');
+      return;
+    }
+    setBusy(true);
+    void updateAllocation(seatEditing.id, {
+      personName: seatEditing.personName,
+      contact: seatEditing.contact,
+      seatIds: selected,
+      allocationDate: seatEditing.allocationDate,
+      paymentStatus: seatEditing.paymentStatus,
+      beverages: seatEditing.beverages,
+      merchandise: seatEditing.merchandise,
+      notes: seatEditing.notes,
+      screenNumber: seatEditing.screenNumber,
+      showTime: seatEditing.showTime,
+      status: editStatus === 'sold' ? 'sold' : 'allocated',
+    }).then((res) => {
+      setBusy(false);
+      if (!res.ok) {
+        toast(res.error ?? 'Could not update seats');
+        return;
+      }
+      toast('Seats updated');
+      setSeatEditId(null);
+      setEditing(null);
+      setSelected([]);
+    });
+  };
+
   const handleSubmit = (values: AllocationFormValues) => {
     void (async () => {
+      setBusy(true);
       if (editing) {
         const res = await updateAllocation(editing.id, {
           personName: values.personName,
           contact: values.contact,
-          seatIds: values.seatIds,
+          seatIds: values.seatIds.length ? values.seatIds : editing.seatIds,
           allocationDate: values.allocationDate,
           paymentStatus: values.paymentStatus,
           beverages: values.beverages,
@@ -80,6 +154,7 @@ export function Seats() {
           notes: values.notes,
           status: values.status,
         });
+        setBusy(false);
         if (!res.ok) {
           toast(res.error ?? 'Update failed');
           return;
@@ -96,6 +171,7 @@ export function Seats() {
           merchandise: values.merchandise,
           notes: values.notes,
         });
+        setBusy(false);
         if (!res.ok) {
           toast(res.error ?? 'Allocation failed');
           return;
@@ -105,6 +181,7 @@ export function Seats() {
       }
       setModalOpen(false);
       setEditing(null);
+      setSeatEditId(null);
     })();
   };
 
@@ -144,9 +221,39 @@ export function Seats() {
           </div>
         </div>
 
+        {seatEditing ? (
+          <div className="card seat-edit-banner" role="status">
+            <div>
+              <strong>Editing seats for {seatEditing.personName}</strong>
+              <p className="page-sub" style={{ marginTop: 4 }}>
+                Select available seats (or deselect current ones), then tap Update Seats.
+              </p>
+            </div>
+            <div className="actions">
+              <button
+                type="button"
+                className="btn btn-ghost"
+                disabled={busy}
+                onClick={cancelSeatEdit}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy || selected.length === 0}
+                onClick={saveSeatEdit}
+              >
+                {busy ? 'Saving…' : 'Update Seats'}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         <SeatingChart
-          seatStates={data.seats}
+          seatStates={chartSeatStates}
           selected={selected}
+          editableSeatIds={seatEditing?.seatIds}
           onToggle={toggle}
           onOccupiedClick={openOccupied}
         />
@@ -167,12 +274,16 @@ export function Seats() {
                 )}
               </div>
             </div>
-            <button type="button" className="btn btn-ghost" onClick={() => setSelected([])}>
-              Clear
-            </button>
-            <button type="button" className="btn btn-primary" onClick={openAllocate}>
-              Allocate
-            </button>
+            {!seatEditId ? (
+              <>
+                <button type="button" className="btn btn-ghost" onClick={() => setSelected([])}>
+                  Clear
+                </button>
+                <button type="button" className="btn btn-primary" onClick={openAllocate}>
+                  Allocate
+                </button>
+              </>
+            ) : null}
           </div>
         </div>
       </div>
@@ -183,12 +294,7 @@ export function Seats() {
         </h3>
         <AllocationTable
           allocations={data.allocations}
-          onEdit={(a) => {
-            const status = a.seatIds[0] ? data.seats[a.seatIds[0]]?.status : 'allocated';
-            setEditing(a);
-            setEditStatus(status ?? 'allocated');
-            setModalOpen(true);
-          }}
+          onEdit={beginEdit}
           onSold={(id) => {
             void markSold(id).then((res) =>
               toast(res.ok ? 'Marked as sold' : (res.error ?? 'Failed'))
@@ -221,8 +327,8 @@ export function Seats() {
 
       <AllocationModal
         open={modalOpen}
-        title={editing ? 'Seat details' : 'Allocate seats'}
-        seatIds={selected}
+        title={editing ? 'Edit allocation' : 'Allocate seats'}
+        seatIds={editing ? editing.seatIds : selected}
         initial={editing}
         initialStatus={editStatus}
         onClose={() => {
@@ -230,12 +336,14 @@ export function Seats() {
           setEditing(null);
         }}
         onSubmit={handleSubmit}
+        onChangeSeats={editing ? startSeatEdit : undefined}
         extraActions={
           editing ? (
             <>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
+                disabled={busy}
                 onClick={() => {
                   void markSold(editing.id).then((res) => {
                     toast(res.ok ? 'Marked as sold' : (res.error ?? 'Failed'));
@@ -248,6 +356,7 @@ export function Seats() {
               <button
                 type="button"
                 className="btn btn-danger btn-sm"
+                disabled={busy}
                 onClick={() => {
                   void releaseAllocation(editing.id).then((res) => {
                     toast(res.ok ? 'Released' : (res.error ?? 'Failed'));

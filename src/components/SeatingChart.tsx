@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { getRowSections, ROW_ORDER, SEATING_LAYOUT } from '../data/seatingConfig';
 import type { SeatDef, SeatStatus } from '../types';
 import { Seat } from './Seat';
@@ -5,6 +6,7 @@ import { Seat } from './Seat';
 interface Props {
   seatStates: Record<string, { status: SeatStatus }>;
   selected: string[];
+  editableSeatIds?: string[];
   onToggle: (seatId: string) => void;
   onOccupiedClick: (seatId: string) => void;
 }
@@ -13,7 +15,31 @@ function seatsFor(row: string, section: SeatDef['section']) {
   return SEATING_LAYOUT.filter((s) => s.row === row && s.section === section);
 }
 
-export function SeatingChart({ seatStates, selected, onToggle, onOccupiedClick }: Props) {
+export function SeatingChart({
+  seatStates,
+  selected,
+  editableSeatIds = [],
+  onToggle,
+  onOccupiedClick,
+}: Props) {
+  const editable = useMemo(() => new Set(editableSeatIds), [editableSeatIds]);
+
+  const renderSeat = (seat: SeatDef) => {
+    const status = seatStates[seat.id]?.status ?? 'available';
+    const isSelected = selected.includes(seat.id);
+    const canToggle =
+      status === 'available' || isSelected || editable.has(seat.id);
+    return (
+      <Seat
+        key={seat.id}
+        seat={seat}
+        status={status}
+        selected={isSelected}
+        onClick={() => (canToggle ? onToggle(seat.id) : onOccupiedClick(seat.id))}
+      />
+    );
+  };
+
   return (
     <div>
       <div className="legend">
@@ -48,25 +74,7 @@ export function SeatingChart({ seatStates, selected, onToggle, onOccupiedClick }
                 <div className="seat-row-label">{row}</div>
                 <div className="seat-row-body">
                   {hasLeft ? (
-                    <div className="seat-section">
-                      {left.map((seat) => {
-                        const status = seatStates[seat.id]?.status ?? 'available';
-                        const isSelected = selected.includes(seat.id);
-                        return (
-                          <Seat
-                            key={seat.id}
-                            seat={seat}
-                            status={status}
-                            selected={isSelected}
-                            onClick={() =>
-                              status === 'available' || isSelected
-                                ? onToggle(seat.id)
-                                : onOccupiedClick(seat.id)
-                            }
-                          />
-                        );
-                      })}
-                    </div>
+                    <div className="seat-section">{left.map(renderSeat)}</div>
                   ) : (
                     <div className="seat-section" aria-hidden>
                       {[1, 2, 3].map((i) => (
@@ -75,45 +83,9 @@ export function SeatingChart({ seatStates, selected, onToggle, onOccupiedClick }
                     </div>
                   )}
                   <div className="aisle" aria-hidden />
-                  <div className="seat-section">
-                    {center.map((seat) => {
-                      const status = seatStates[seat.id]?.status ?? 'available';
-                      const isSelected = selected.includes(seat.id);
-                      return (
-                        <Seat
-                          key={seat.id}
-                          seat={seat}
-                          status={status}
-                          selected={isSelected}
-                          onClick={() =>
-                            status === 'available' || isSelected
-                              ? onToggle(seat.id)
-                              : onOccupiedClick(seat.id)
-                          }
-                        />
-                      );
-                    })}
-                  </div>
+                  <div className="seat-section">{center.map(renderSeat)}</div>
                   <div className="aisle" aria-hidden />
-                  <div className="seat-section">
-                    {right.map((seat) => {
-                      const status = seatStates[seat.id]?.status ?? 'available';
-                      const isSelected = selected.includes(seat.id);
-                      return (
-                        <Seat
-                          key={seat.id}
-                          seat={seat}
-                          status={status}
-                          selected={isSelected}
-                          onClick={() =>
-                            status === 'available' || isSelected
-                              ? onToggle(seat.id)
-                              : onOccupiedClick(seat.id)
-                          }
-                        />
-                      );
-                    })}
-                  </div>
+                  <div className="seat-section">{right.map(renderSeat)}</div>
                 </div>
               </div>
             );

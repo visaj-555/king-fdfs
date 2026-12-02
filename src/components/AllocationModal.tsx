@@ -21,6 +21,7 @@ interface Props {
   initialStatus?: SeatStatus;
   onClose: () => void;
   onSubmit: (values: AllocationFormValues) => void;
+  onChangeSeats?: () => void;
   extraActions?: React.ReactNode;
 }
 
@@ -44,6 +45,7 @@ export function AllocationModal({
   initialStatus,
   onClose,
   onSubmit,
+  onChangeSeats,
   extraActions,
 }: Props) {
   const [form, setForm] = useState<AllocationFormValues>(empty());
@@ -114,6 +116,11 @@ export function AllocationModal({
               <input value={String((initial ? form.seatIds : seatIds).length)} readOnly />
             </div>
           </div>
+          {initial && onChangeSeats ? (
+            <button type="button" className="btn btn-ghost" onClick={onChangeSeats}>
+              Change seats on chart
+            </button>
+          ) : null}
           <div className="grid grid-2">
             <div className="field">
               <label htmlFor="allocationDate">Allocation Date</label>
