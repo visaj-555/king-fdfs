@@ -22,7 +22,7 @@ function shortCode(id: string) {
 }
 
 export function Tickets() {
-  const { data, updateAllocation } = useApp();
+  const { data, showDetails, updateShowDetails } = useApp();
   const { toast } = useToast();
   const ticketRef = useRef<HTMLDivElement>(null);
   const [mode, setMode] = useState<SourceMode>("allocation");
@@ -34,8 +34,8 @@ export function Tickets() {
   const [customCount, setCustomCount] = useState("1");
   const [customBeverages, setCustomBeverages] = useState(false);
   const [customMerchandise, setCustomMerchandise] = useState(false);
-  const [screenNumber, setScreenNumber] = useState("");
-  const [showTime, setShowTime] = useState("");
+  const [screenNumber, setScreenNumber] = useState(showDetails.screenNumber);
+  const [showTime, setShowTime] = useState(showDetails.showTime);
   const [customNotes, setCustomNotes] = useState("");
   const [customCode] = useState(() =>
     shortCode(`CUSTOM${Math.random().toString(36)}`),
@@ -48,19 +48,20 @@ export function Tickets() {
     [allocationId, data.allocations],
   );
 
-  const hasShowDetailsChanges = Boolean(
-    selectedAllocation &&
-      ((selectedAllocation.screenNumber ?? "") !== screenNumber.trim() ||
-        (selectedAllocation.showTime ?? "") !== showTime.trim()),
-  );
-
   useEffect(() => {
-    if (mode !== "allocation" || !selectedAllocation) return;
-    setScreenNumber(selectedAllocation.screenNumber ?? "");
-    setShowTime(selectedAllocation.showTime ?? "");
-  }, [mode, selectedAllocation?.id]);
+    setScreenNumber(showDetails.screenNumber);
+    setShowTime(showDetails.showTime);
+  }, [showDetails.screenNumber, showDetails.showTime]);
+
+  const hasShowDetailsChanges =
+    screenNumber.trim() !== (showDetails.screenNumber ?? "").trim() ||
+    showTime.trim() !== (showDetails.showTime ?? "").trim();
 
   const ticket: TicketViewModel = useMemo(() => {
+    const shared = {
+      screenNumber: screenNumber.trim() || undefined,
+      showTime: showTime.trim() || undefined,
+    };
     if (mode === "allocation" && selectedAllocation) {
       return {
         personName: selectedAllocation.personName,
@@ -68,10 +69,9 @@ export function Tickets() {
         seatCount: selectedAllocation.seatIds.length,
         beverages: Boolean(selectedAllocation.beverages),
         merchandise: Boolean(selectedAllocation.merchandise),
-        screenNumber: screenNumber.trim() || undefined,
-        showTime: showTime.trim() || undefined,
         notes: selectedAllocation.notes,
         ticketCode: shortCode(selectedAllocation.id),
+        ...shared,
       };
     }
     const count = Number.parseInt(customCount, 10);
@@ -81,10 +81,9 @@ export function Tickets() {
       seatCount: Number.isFinite(count) && count > 0 ? count : 1,
       beverages: customBeverages,
       merchandise: customMerchandise,
-      screenNumber: screenNumber.trim() || undefined,
-      showTime: showTime.trim() || undefined,
       notes: customNotes.trim() || undefined,
       ticketCode: customCode,
+      ...shared,
     };
   }, [
     mode,
@@ -101,25 +100,14 @@ export function Tickets() {
   ]);
 
   const saveShowDetails = () => {
-    if (!selectedAllocation) {
-      toast("Select an allocation first");
-      return;
-    }
     setSaving(true);
-    void updateAllocation(selectedAllocation.id, {
-      screenNumber,
-      showTime,
-    }).then((res) => {
+    void updateShowDetails({ screenNumber, showTime }).then((res) => {
       setSaving(false);
       if (!res.ok) {
         toast(res.error ?? "Could not save");
         return;
       }
-      toast(
-        selectedAllocation.screenNumber || selectedAllocation.showTime
-          ? "Screen & show time updated"
-          : "Screen & show time saved",
-      );
+      toast("Screen & show time saved for all tickets");
     });
   };
 
@@ -183,6 +171,45 @@ export function Tickets() {
         </div>
       </section>
 
+      <section className="card">
+        <h3 className="section-title" style={{ marginTop: 0 }}>
+          Global show details
+        </h3>
+        <p className="page-sub" style={{ marginBottom: "0.85rem" }}>
+          Same screen number and show time on every ticket.
+        </p>
+        <div className="grid grid-2" style={{ gap: "0.85rem" }}>
+          <div className="field">
+            <label htmlFor="ticket-screen">Screen Number</label>
+            <input
+              id="ticket-screen"
+              value={screenNumber}
+              onChange={(e) => setScreenNumber(e.target.value)}
+              placeholder="e.g. Audi 3"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="ticket-showtime">Show Time</label>
+            <input
+              id="ticket-showtime"
+              value={showTime}
+              onChange={(e) => setShowTime(e.target.value)}
+              placeholder="e.g. 10:00 AM"
+            />
+          </div>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary"
+          style={{ marginTop: "0.85rem" }}
+          disabled={saving || !hasShowDetailsChanges}
+          onClick={saveShowDetails}
+        >
+          <Save size={16} aria-hidden />
+          {saving ? "Saving…" : "Save for all tickets"}
+        </button>
+      </section>
+
       <div className="tickets-layout">
         <section className="card tickets-form">
           <div className="toolbar" style={{ marginBottom: "1rem" }}>
@@ -203,62 +230,27 @@ export function Tickets() {
           </div>
 
           {mode === "allocation" ? (
-            <div className="grid" style={{ gap: "0.85rem" }}>
-              <div className="field">
-                <label htmlFor="ticket-allocation">Allocation</label>
-                {data.allocations.length ? (
-                  <select
-                    id="ticket-allocation"
-                    value={allocationId}
-                    onChange={(e) => setAllocationId(e.target.value)}
-                  >
-                    {data.allocations.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.personName} · {a.seatIds.length} seat
-                        {a.seatIds.length === 1 ? "" : "s"}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <p className="page-sub" role="status">
-                    No allocations yet. Allocate seats first, or switch to Custom
-                    Ticket.
-                  </p>
-                )}
-              </div>
-              <div className="grid grid-2" style={{ gap: "0.85rem" }}>
-                <div className="field">
-                  <label htmlFor="ticket-screen">Screen Number</label>
-                  <input
-                    id="ticket-screen"
-                    value={screenNumber}
-                    onChange={(e) => setScreenNumber(e.target.value)}
-                    placeholder="e.g. Audi 3"
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="ticket-showtime">Show Time</label>
-                  <input
-                    id="ticket-showtime"
-                    value={showTime}
-                    onChange={(e) => setShowTime(e.target.value)}
-                    placeholder="e.g. 10:00 AM"
-                  />
-                </div>
-              </div>
-              <button
-                type="button"
-                className="btn btn-primary"
-                disabled={!selectedAllocation || saving || !hasShowDetailsChanges}
-                onClick={saveShowDetails}
-              >
-                <Save size={16} aria-hidden />
-                {saving
-                  ? "Saving…"
-                  : selectedAllocation?.screenNumber || selectedAllocation?.showTime
-                    ? "Update Screen & Show Time"
-                    : "Save Screen & Show Time"}
-              </button>
+            <div className="field">
+              <label htmlFor="ticket-allocation">Allocation</label>
+              {data.allocations.length ? (
+                <select
+                  id="ticket-allocation"
+                  value={allocationId}
+                  onChange={(e) => setAllocationId(e.target.value)}
+                >
+                  {data.allocations.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.personName} · {a.seatIds.length} seat
+                      {a.seatIds.length === 1 ? "" : "s"}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <p className="page-sub" role="status">
+                  No allocations yet. Allocate seats first, or switch to Custom
+                  Ticket.
+                </p>
+              )}
             </div>
           ) : (
             <div className="grid" style={{ gap: "0.85rem" }}>
@@ -290,26 +282,6 @@ export function Tickets() {
                   value={customCount}
                   onChange={(e) => setCustomCount(e.target.value)}
                 />
-              </div>
-              <div className="grid grid-2" style={{ gap: "0.85rem" }}>
-                <div className="field">
-                  <label htmlFor="ticket-screen-custom">Screen Number</label>
-                  <input
-                    id="ticket-screen-custom"
-                    value={screenNumber}
-                    onChange={(e) => setScreenNumber(e.target.value)}
-                    placeholder="e.g. Audi 3"
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="ticket-showtime-custom">Show Time</label>
-                  <input
-                    id="ticket-showtime-custom"
-                    value={showTime}
-                    onChange={(e) => setShowTime(e.target.value)}
-                    placeholder="e.g. 10:00 AM"
-                  />
-                </div>
               </div>
               <fieldset className="check-group">
                 <legend>Add-ons</legend>

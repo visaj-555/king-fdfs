@@ -6,6 +6,36 @@ function errMessage(error: { message?: string } | null) {
   return error?.message ?? 'Request failed';
 }
 
+export interface ShowDetails {
+  screenNumber: string;
+  showTime: string;
+}
+
+export async function fetchShowDetails(): Promise<ShowDetails> {
+  const { data, error } = await supabase
+    .from('show')
+    .select('screen_number, show_time')
+    .limit(1)
+    .maybeSingle();
+  if (error) throw new Error(errMessage(error));
+  return {
+    screenNumber: (data?.screen_number as string | null) ?? '',
+    showTime: (data?.show_time as string | null) ?? '',
+  };
+}
+
+export async function rpcUpdateShowDetails(input: {
+  screenNumber: string;
+  showTime: string;
+}) {
+  const { error } = await supabase.rpc('update_show_details', {
+    p_screen_number: input.screenNumber,
+    p_show_time: input.showTime,
+  });
+  if (error) return { ok: false as const, error: errMessage(error) };
+  return { ok: true as const };
+}
+
 export function mapBooking(row: Record<string, unknown>, seatIds: string[]): Allocation {
   return {
     id: String(row.id),

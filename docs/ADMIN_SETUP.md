@@ -15,6 +15,14 @@ Vercel: add the same two variables in Project Settings → Environment Variables
 (Production + Preview), then **Redeploy**. Vite embeds `VITE_*` at build time — adding
 vars without redeploying leaves a blank site.
 
+## Extra migration (global screen + show time)
+
+After `001`, also run:
+
+`supabase/migrations/002_global_show_details.sql`
+
+This stores one shared screen number / show time for every ticket.
+
 ## Database
 
 **Pick one path only (do not do both blindly):**

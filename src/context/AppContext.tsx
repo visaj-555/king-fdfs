@@ -10,10 +10,13 @@ import {
 import { TOTAL_CAPACITY } from '../data/seatingConfig';
 import {
   fetchBookingState,
+  fetchShowDetails,
   rpcAllocate,
   rpcCancel,
   rpcMarkSold,
   rpcUpdateBooking,
+  rpcUpdateShowDetails,
+  type ShowDetails,
 } from '../lib/bookings';
 import { supabase } from '../lib/supabase';
 import type {
@@ -53,6 +56,7 @@ interface AppContextValue {
   data: AppData;
   loading: boolean;
   syncError: string | null;
+  showDetails: ShowDetails;
   seatStats: {
     total: number;
     available: number;
@@ -68,6 +72,7 @@ interface AppContextValue {
     completion: number;
   };
   refreshBookings: () => Promise<void>;
+  updateShowDetails: (input: ShowDetails) => AsyncResult;
   allocateSeats: (input: AllocateInput) => AsyncResult;
   updateAllocation: (
     id: string,
@@ -110,6 +115,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }));
   const [loading, setLoading] = useState(true);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [showDetails, setShowDetails] = useState<ShowDetails>({
+    screenNumber: '',
+    showTime: '',
+  });
 
   useEffect(() => {
     saveData({
@@ -127,12 +136,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
         seats: createDefaultSeats(),
         allocations: [],
       }));
+      setShowDetails({ screenNumber: '', showTime: '' });
       setLoading(false);
       return;
     }
     try {
-      const next = await fetchBookingState();
+      const [next, show] = await Promise.all([fetchBookingState(), fetchShowDetails()]);
       setData((prev) => ({ ...prev, seats: next.seats, allocations: next.allocations }));
+      setShowDetails(show);
       setSyncError(null);
     } catch (e) {
       setSyncError(e instanceof Error ? e.message : 'Sync failed');
@@ -155,11 +166,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
         void refreshBookings();
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'show' }, () => {
+        void refreshBookings();
+      })
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
     };
   }, [session, isAdmin, refreshBookings]);
+
+  const updateShowDetails = useCallback(
+    async (input: ShowDetails) => {
+      const res = await rpcUpdateShowDetails(input);
+      if (res.ok) {
+        setShowDetails({
+          screenNumber: input.screenNumber.trim(),
+          showTime: input.showTime.trim(),
+        });
+      }
+      return res;
+    },
+    []
+  );
 
   const seatStats = useMemo(() => {
     const values = Object.values(data.seats);
@@ -312,9 +340,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
     data,
     loading,
     syncError,
+    showDetails,
     seatStats,
     taskStats,
     refreshBookings,
+    updateShowDetails,
     allocateSeats,
     updateAllocation,
     markSold,
