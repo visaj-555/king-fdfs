@@ -70,8 +70,9 @@ export function Settings() {
           Data management
         </h3>
         <p style={{ color: "var(--muted)", fontSize: 14 }}>
-          Seats and bookings sync via Supabase. Checklist/notes backup below is
-          still local to this browser.
+          Seats, bookings, checklist, and notes sync via Supabase for both
+          admins. Export is a local snapshot; Import/Reset only touch local
+          category preferences.
         </p>
         <div className="actions">
           <button
@@ -149,7 +150,7 @@ export function Settings() {
       <ConfirmDialog
         open={confirmReset}
         title="Reset all data?"
-        message="This clears allocations, tasks, notes, and seat statuses. Export a backup first if needed."
+        message="This resets local category preferences only. Shared seats, checklist, and notes in Supabase are unchanged."
         confirmLabel="Reset"
         onCancel={() => setConfirmReset(false)}
         onConfirm={() => {

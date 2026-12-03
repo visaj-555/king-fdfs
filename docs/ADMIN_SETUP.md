@@ -15,37 +15,43 @@ Vercel: add the same two variables in Project Settings → Environment Variables
 (Production + Preview), then **Redeploy**. Vite embeds `VITE_*` at build time — adding
 vars without redeploying leaves a blank site.
 
-## Extra migration (global screen + show time)
+## Migrations on git push (recommended)
 
-After `001`, also run:
+Pushing migration files to `main` / `master` runs
+`.github/workflows/supabase-migrations.yml`, which executes `supabase db push`.
 
-`supabase/migrations/002_global_show_details.sql`
+Add these **GitHub repo secrets** (Settings → Secrets and variables → Actions):
 
-This stores one shared screen number / show time for every ticket.
+| Secret | Where to get it |
+| --- | --- |
+| `SUPABASE_ACCESS_TOKEN` | [supabase.com/dashboard/account/tokens](https://supabase.com/dashboard/account/tokens) |
+| `SUPABASE_PROJECT_ID` | Project Settings → General → Reference ID |
+| `SUPABASE_DB_PASSWORD` | Project Settings → Database → Database password |
 
-## Database
+You can also run the workflow manually via Actions → **Supabase Migrations** → Run workflow.
 
-**Pick one path only (do not do both blindly):**
+Do **not** paste migrations into the Supabase SQL Editor for ongoing changes.
 
-### A) Manual SQL Editor (already done)
-If you already ran `001_king_fdfs_setup.sql` in the SQL Editor, mark it applied so `db push` won’t recreate tables:
+### First-time / already applied SQL
+
+If `001` / `002` were already applied manually in the SQL Editor, mark them so CI does not fight history:
 
 ```bash
+supabase link --project-ref YOUR_PROJECT_ID
 supabase migration repair --status applied 001
+supabase migration repair --status applied 002
 ```
 
-Or in SQL Editor:
+Then push; CI will apply `003_checklist_notes_sync.sql` and later migrations.
 
-```sql
-INSERT INTO supabase_migrations.schema_migrations (version)
-VALUES ('001')
-ON CONFLICT DO NOTHING;
-```
+## What syncs
 
-### B) Fresh project via CLI
-Run `supabase db push` once. The migration is idempotent (`IF NOT EXISTS` / `ON CONFLICT`).
-
-Do **not** use the service-role key in the frontend.
+| Data | Storage |
+| --- | --- |
+| Seats / bookings / show details | Supabase (realtime) |
+| Event checklist tasks | Supabase `event_tasks` (realtime) |
+| Notes | Supabase `event_notes` (realtime) |
+| Task category dropdown prefs | localStorage only |
 
 ## Auth (exactly two admins)
 
@@ -63,7 +69,8 @@ Max two rows (enforced by trigger). Both admins have identical access.
 
 ## Realtime
 
-Migration adds `seats` and `bookings` to `supabase_realtime`. Confirm under Database → Replication if needed.
+Migrations add `seats`, `bookings`, `show`, `event_tasks`, and `event_notes` to
+`supabase_realtime`. Confirm under Database → Replication if needed.
 
 ## Local verify
 
@@ -73,6 +80,7 @@ npm run dev
 
 - Visit `/login`, sign in as an allowlisted admin.
 - Allocate a seat, confirm it appears for the other admin after refresh/realtime.
+- Add a checklist task / note; confirm the other admin sees it.
 - Cancel/release and confirm seat returns to available.
 - Non-allowlisted login should fail with “Not an authorized admin”.
 
@@ -81,11 +89,10 @@ npm run dev
 1. Connect repo, set env vars.
 2. Build command: `npm run build`
 3. Output: `dist`
-4. Run SQL migration on the linked Supabase project before first production login.
+4. Migrations apply via GitHub Action on push (see above) — not from Vercel.
 
 ## Notes
 
 - Seat layout matches app config: **266 seats**, INOX Himalaya Mall, show date **2026-12-24**.
-- Checklist/notes remain localStorage-only.
 - Booking mutations go through RPCs (`allocate_seats`, `update_booking`, `mark_booking_sold`, `cancel_booking`) with row locks to prevent double-booking.
-- This checklist was not executed against your live Supabase project in this session.
+- Checklist/notes use RLS admin policies on `event_tasks` / `event_notes`.

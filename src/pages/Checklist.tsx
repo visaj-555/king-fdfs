@@ -15,17 +15,23 @@ export function Checklist() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Task | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const submit = (values: TaskFormValues) => {
-    if (editing) {
-      updateTask(editing.id, values);
-      toast('Task updated');
-    } else {
-      addTask(values);
-      toast('Task added');
-    }
-    setOpen(false);
-    setEditing(null);
+    setBusy(true);
+    void (async () => {
+      const res = editing
+        ? await updateTask(editing.id, values)
+        : await addTask(values);
+      setBusy(false);
+      if (!res.ok) {
+        toast(res.error ?? 'Could not save task');
+        return;
+      }
+      toast(editing ? 'Task updated' : 'Task added');
+      setOpen(false);
+      setEditing(null);
+    })();
   };
 
   return (
@@ -67,6 +73,7 @@ export function Checklist() {
             <button
               type="button"
               className="btn btn-primary"
+              disabled={busy}
               onClick={() => {
                 setEditing(null);
                 setOpen(true);
@@ -85,8 +92,13 @@ export function Checklist() {
           }}
           onDelete={(id) => setConfirmId(id)}
           onStatus={(id, status: TaskStatus) => {
-            updateTask(id, { status });
-            toast('Status updated');
+            void updateTask(id, { status }).then((res) => {
+              if (!res.ok) {
+                toast(res.error ?? 'Could not update status');
+                return;
+              }
+              toast('Status updated');
+            });
           }}
         />
       </div>
@@ -95,6 +107,7 @@ export function Checklist() {
         open={open}
         initial={editing}
         onClose={() => {
+          if (busy) return;
           setOpen(false);
           setEditing(null);
         }}
@@ -108,9 +121,16 @@ export function Checklist() {
         confirmLabel="Delete"
         onCancel={() => setConfirmId(null)}
         onConfirm={() => {
-          if (confirmId) deleteTask(confirmId);
+          if (!confirmId) return;
+          const id = confirmId;
           setConfirmId(null);
-          toast('Task deleted');
+          void deleteTask(id).then((res) => {
+            if (!res.ok) {
+              toast(res.error ?? 'Could not delete task');
+              return;
+            }
+            toast('Task deleted');
+          });
         }}
       />
     </div>

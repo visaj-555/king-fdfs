@@ -11,6 +11,7 @@ export function Notes() {
   const [content, setContent] = useState('');
   const [editing, setEditing] = useState<Note | null>(null);
   const [confirmId, setConfirmId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const reset = () => {
     setTitle('');
@@ -23,14 +24,19 @@ export function Notes() {
       toast('Title is required');
       return;
     }
-    if (editing) {
-      updateNote(editing.id, title, content);
-      toast('Note updated');
-    } else {
-      addNote(title, content);
-      toast('Note added');
-    }
-    reset();
+    setBusy(true);
+    void (async () => {
+      const res = editing
+        ? await updateNote(editing.id, title, content)
+        : await addNote(title, content);
+      setBusy(false);
+      if (!res.ok) {
+        toast(res.error ?? 'Could not save note');
+        return;
+      }
+      toast(editing ? 'Note updated' : 'Note added');
+      reset();
+    })();
   };
 
   return (
@@ -60,12 +66,12 @@ export function Notes() {
           </div>
           <div className="actions">
             {editing ? (
-              <button type="button" className="btn btn-ghost" onClick={reset}>
+              <button type="button" className="btn btn-ghost" disabled={busy} onClick={reset}>
                 Cancel
               </button>
             ) : null}
-            <button type="button" className="btn btn-primary" onClick={save}>
-              {editing ? 'Save' : 'Add Note'}
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={save}>
+              {busy ? 'Saving…' : editing ? 'Save' : 'Add Note'}
             </button>
           </div>
         </div>
@@ -115,9 +121,16 @@ export function Notes() {
         confirmLabel="Delete"
         onCancel={() => setConfirmId(null)}
         onConfirm={() => {
-          if (confirmId) deleteNote(confirmId);
+          if (!confirmId) return;
+          const id = confirmId;
           setConfirmId(null);
-          toast('Note deleted');
+          void deleteNote(id).then((res) => {
+            if (!res.ok) {
+              toast(res.error ?? 'Could not delete note');
+              return;
+            }
+            toast('Note deleted');
+          });
         }}
       />
     </div>

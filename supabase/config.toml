@@ -1,0 +1,5 @@
+# Used by Supabase CLI locally and by GitHub Actions (`supabase db push`).
+# Link once: supabase link --project-ref YOUR_PROJECT_REF
+
+[db]
+major_version = 15

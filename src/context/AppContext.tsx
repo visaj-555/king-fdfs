@@ -18,6 +18,15 @@ import {
   rpcUpdateShowDetails,
   type ShowDetails,
 } from '../lib/bookings';
+import {
+  fetchChecklistState,
+  insertNote,
+  insertTask,
+  patchNote,
+  patchTask,
+  removeNote,
+  removeTask,
+} from '../lib/checklist';
 import { supabase } from '../lib/supabase';
 import type {
   Allocation,
@@ -31,7 +40,6 @@ import {
   createDefaultSeats,
   loadData,
   saveData,
-  uid,
   validateAppData,
 } from '../utils/storage';
 import { useAuth } from './AuthContext';
@@ -81,13 +89,13 @@ interface AppContextValue {
   markSold: (allocationId: string) => AsyncResult;
   releaseAllocation: (allocationId: string) => AsyncResult;
   deleteAllocation: (allocationId: string) => AsyncResult;
-  addTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => void;
-  updateTask: (id: string, patch: Partial<Task>) => void;
-  deleteTask: (id: string) => void;
+  addTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => AsyncResult;
+  updateTask: (id: string, patch: Partial<Task>) => AsyncResult;
+  deleteTask: (id: string) => AsyncResult;
   addCategory: (name: string) => void;
-  addNote: (title: string, content: string) => void;
-  updateNote: (id: string, title: string, content: string) => void;
-  deleteNote: (id: string) => void;
+  addNote: (title: string, content: string) => AsyncResult;
+  updateNote: (id: string, title: string, content: string) => AsyncResult;
+  deleteNote: (id: string) => AsyncResult;
   exportJson: () => string;
   importJson: (json: string) => { ok: boolean; error?: string };
   resetData: () => void;
@@ -95,12 +103,10 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-function localSlice(data: AppData): Pick<AppData, 'tasks' | 'categories' | 'notes' | 'version'> {
+function localCategories(data: AppData): Pick<AppData, 'categories' | 'version'> {
   return {
     version: data.version,
-    tasks: data.tasks,
     categories: data.categories,
-    notes: data.notes,
   };
 }
 
@@ -109,9 +115,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const local = useMemo(() => loadData(), []);
   const [data, setData] = useState<AppData>(() => ({
     ...createDefaultData(),
-    ...localSlice(local),
+    categories: local.categories?.length
+      ? local.categories
+      : createDefaultData().categories,
     seats: createDefaultSeats(),
     allocations: [],
+    tasks: [],
+    notes: [],
   }));
   const [loading, setLoading] = useState(true);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -123,11 +133,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     saveData({
       ...createDefaultData(),
-      ...localSlice(data),
+      ...localCategories(data),
       seats: createDefaultSeats(),
       allocations: [],
+      tasks: [],
+      notes: [],
     });
-  }, [data.tasks, data.notes, data.categories, data.version]);
+  }, [data.categories, data.version]);
 
   const refreshBookings = useCallback(async () => {
     if (!session || !isAdmin) {
@@ -135,14 +147,26 @@ export function AppProvider({ children }: { children: ReactNode }) {
         ...prev,
         seats: createDefaultSeats(),
         allocations: [],
+        tasks: [],
+        notes: [],
       }));
       setShowDetails({ screenNumber: '', showTime: '' });
       setLoading(false);
       return;
     }
     try {
-      const [next, show] = await Promise.all([fetchBookingState(), fetchShowDetails()]);
-      setData((prev) => ({ ...prev, seats: next.seats, allocations: next.allocations }));
+      const [next, show, checklist] = await Promise.all([
+        fetchBookingState(),
+        fetchShowDetails(),
+        fetchChecklistState(),
+      ]);
+      setData((prev) => ({
+        ...prev,
+        seats: next.seats,
+        allocations: next.allocations,
+        tasks: checklist.tasks,
+        notes: checklist.notes,
+      }));
       setShowDetails(show);
       setSyncError(null);
     } catch (e) {
@@ -159,7 +183,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!session || !isAdmin) return;
     const channel = supabase
-      .channel('king-fdfs-bookings')
+      .channel('king-fdfs-sync')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'seats' }, () => {
         void refreshBookings();
       })
@@ -169,25 +193,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'show' }, () => {
         void refreshBookings();
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'event_tasks' }, () => {
+        void refreshBookings();
+      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'event_notes' }, () => {
+        void refreshBookings();
+      })
       .subscribe();
     return () => {
       void supabase.removeChannel(channel);
     };
   }, [session, isAdmin, refreshBookings]);
 
-  const updateShowDetails = useCallback(
-    async (input: ShowDetails) => {
-      const res = await rpcUpdateShowDetails(input);
-      if (res.ok) {
-        setShowDetails({
-          screenNumber: input.screenNumber.trim(),
-          showTime: input.showTime.trim(),
-        });
-      }
-      return res;
-    },
-    []
-  );
+  const updateShowDetails = useCallback(async (input: ShowDetails) => {
+    const res = await rpcUpdateShowDetails(input);
+    if (res.ok) {
+      setShowDetails({
+        screenNumber: input.screenNumber.trim(),
+        showTime: input.showTime.trim(),
+      });
+    }
+    return res;
+  }, []);
 
   const seatStats = useMemo(() => {
     const values = Object.values(data.seats);
@@ -208,11 +235,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return { total, todo, inProgress, done, completion };
   }, [data.tasks]);
 
-  const allocateSeats = useCallback(async (input: AllocateInput) => {
-    const res = await rpcAllocate(input);
-    if (res.ok) await refreshBookings();
-    return res;
-  }, [refreshBookings]);
+  const allocateSeats = useCallback(
+    async (input: AllocateInput) => {
+      const res = await rpcAllocate(input);
+      if (res.ok) await refreshBookings();
+      return res;
+    },
+    [refreshBookings]
+  );
 
   const updateAllocation = useCallback(
     async (
@@ -246,26 +276,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const deleteAllocation = releaseAllocation;
 
-  const addTask = useCallback((task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
-    const now = new Date().toISOString();
-    setData((prev) => ({
-      ...prev,
-      tasks: [{ ...task, id: uid(), createdAt: now, updatedAt: now }, ...prev.tasks],
-    }));
-  }, []);
+  const addTask = useCallback(
+    async (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt'>) => {
+      const res = await insertTask(task);
+      if (res.ok) await refreshBookings();
+      return res;
+    },
+    [refreshBookings]
+  );
 
-  const updateTask = useCallback((id: string, patch: Partial<Task>) => {
-    setData((prev) => ({
-      ...prev,
-      tasks: prev.tasks.map((t) =>
-        t.id === id ? { ...t, ...patch, id: t.id, updatedAt: new Date().toISOString() } : t
-      ),
-    }));
-  }, []);
+  const updateTask = useCallback(
+    async (id: string, patch: Partial<Task>) => {
+      const res = await patchTask(id, patch);
+      if (res.ok) await refreshBookings();
+      return res;
+    },
+    [refreshBookings]
+  );
 
-  const deleteTask = useCallback((id: string) => {
-    setData((prev) => ({ ...prev, tasks: prev.tasks.filter((t) => t.id !== id) }));
-  }, []);
+  const deleteTask = useCallback(
+    async (id: string) => {
+      const res = await removeTask(id);
+      if (res.ok) await refreshBookings();
+      return res;
+    },
+    [refreshBookings]
+  );
 
   const addCategory = useCallback((name: string) => {
     const trimmed = name.trim();
@@ -277,36 +313,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
-  const addNote = useCallback((title: string, content: string) => {
-    const now = new Date().toISOString();
-    setData((prev) => ({
-      ...prev,
-      notes: [
-        { id: uid(), title: title.trim(), content: content.trim(), createdAt: now, updatedAt: now },
-        ...prev.notes,
-      ],
-    }));
-  }, []);
+  const addNote = useCallback(
+    async (title: string, content: string) => {
+      const res = await insertNote(title, content);
+      if (res.ok) await refreshBookings();
+      return res;
+    },
+    [refreshBookings]
+  );
 
-  const updateNote = useCallback((id: string, title: string, content: string) => {
-    setData((prev) => ({
-      ...prev,
-      notes: prev.notes.map((n) =>
-        n.id === id
-          ? {
-              ...n,
-              title: title.trim(),
-              content: content.trim(),
-              updatedAt: new Date().toISOString(),
-            }
-          : n
-      ),
-    }));
-  }, []);
+  const updateNote = useCallback(
+    async (id: string, title: string, content: string) => {
+      const res = await patchNote(id, title, content);
+      if (res.ok) await refreshBookings();
+      return res;
+    },
+    [refreshBookings]
+  );
 
-  const deleteNote = useCallback((id: string) => {
-    setData((prev) => ({ ...prev, notes: prev.notes.filter((n) => n.id !== id) }));
-  }, []);
+  const deleteNote = useCallback(
+    async (id: string) => {
+      const res = await removeNote(id);
+      if (res.ok) await refreshBookings();
+      return res;
+    },
+    [refreshBookings]
+  );
 
   const exportJson = useCallback(() => JSON.stringify(data, null, 2), [data]);
 
@@ -316,9 +348,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!validateAppData(parsed)) return { ok: false, error: 'Invalid data format' };
       setData((prev) => ({
         ...prev,
-        tasks: parsed.tasks ?? [],
         categories: parsed.categories?.length ? parsed.categories : prev.categories,
-        notes: parsed.notes ?? [],
       }));
       return { ok: true };
     } catch {
@@ -330,9 +360,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const fresh = createDefaultData();
     setData((prev) => ({
       ...prev,
-      tasks: fresh.tasks,
       categories: fresh.categories,
-      notes: fresh.notes,
     }));
   }, []);
 
