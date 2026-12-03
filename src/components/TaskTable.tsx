@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import type { Task, TaskStatus } from '../types';
+import type { Priority, Task, TaskStatus } from '../types';
 
 interface Props {
   tasks: Task[];
@@ -19,6 +19,7 @@ const statusClass: Record<TaskStatus, string> = {
 export function TaskTable({ tasks, onEdit, onDelete, onStatus }: Props) {
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('all');
+  const [priority, setPriority] = useState<'all' | Priority>('all');
   const [sort, setSort] = useState<SortKey>('dueDate');
   const [asc, setAsc] = useState(true);
 
@@ -34,6 +35,7 @@ export function TaskTable({ tasks, onEdit, onDelete, onStatus }: Props) {
       );
     }
     if (status !== 'all') list = list.filter((t) => t.status === status);
+    if (priority !== 'all') list = list.filter((t) => t.priority === priority);
     const prioRank = { High: 0, Medium: 1, Low: 2 };
     list.sort((a, b) => {
       let av: string | number = a[sort] ?? '';
@@ -47,7 +49,7 @@ export function TaskTable({ tasks, onEdit, onDelete, onStatus }: Props) {
       return 0;
     });
     return list;
-  }, [tasks, q, status, sort, asc]);
+  }, [tasks, q, status, priority, sort, asc]);
 
   return (
     <div>
@@ -68,6 +70,19 @@ export function TaskTable({ tasks, onEdit, onDelete, onStatus }: Props) {
             <option>Todo</option>
             <option>In Progress</option>
             <option>Done</option>
+          </select>
+        </div>
+        <div className="field">
+          <label htmlFor="task-priority">Priority</label>
+          <select
+            id="task-priority"
+            value={priority}
+            onChange={(e) => setPriority(e.target.value as 'all' | Priority)}
+          >
+            <option value="all">All</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
           </select>
         </div>
         <div className="field">
