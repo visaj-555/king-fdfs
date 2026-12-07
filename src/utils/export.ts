@@ -3,6 +3,7 @@ import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { SEAT_MAP } from '../data/seatingConfig';
 import type { Allocation, AppData, Task } from '../types';
+import { packageLabel, packageOption } from './packages';
 
 function brandHeader(doc: jsPDF, subtitle: string) {
   doc.setFillColor(5, 5, 6);
@@ -55,7 +56,7 @@ export function exportSeatsPdf(data: AppData, stats: {
   );
   autoTable(doc, {
     startY: 42,
-    head: [['Person/Group', 'Contact', 'Seats', 'Total', 'Payment', 'Screen', 'Show', 'Beverages', 'Merch', 'Date', 'Notes']],
+    head: [['Person/Group', 'Contact', 'Seats', 'Total', 'Payment', 'Screen', 'Show', 'Package', 'Date', 'Notes']],
     body: data.allocations.map((a) => [
       a.personName,
       a.contact ?? '',
@@ -64,8 +65,7 @@ export function exportSeatsPdf(data: AppData, stats: {
       a.paymentStatus,
       a.screenNumber ?? '',
       a.showTime ?? '',
-      a.beverages ? 'Yes' : 'No',
-      a.merchandise ? 'Yes' : 'No',
+      packageOption(a.celebrationPackage ?? '')?.label ?? 'None',
       a.allocationDate,
       a.notes ?? '',
     ]),
@@ -92,8 +92,8 @@ export function exportSeatsExcel(data: AppData, stats: {
     'Payment Status': a.paymentStatus,
     'Screen Number': a.screenNumber ?? '',
     'Show Time': a.showTime ?? '',
-    Beverages: a.beverages ? 'Yes' : 'No',
-    Merchandise: a.merchandise ? 'Yes' : 'No',
+    Package: packageOption(a.celebrationPackage ?? '')?.label ?? 'None',
+    'Package Code': packageLabel(a.celebrationPackage ?? ''),
     'Allocation Date': a.allocationDate,
     Notes: a.notes ?? '',
   }));

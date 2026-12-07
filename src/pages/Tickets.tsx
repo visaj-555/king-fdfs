@@ -4,6 +4,8 @@ import { KingTicket, type TicketViewModel } from "../components/KingTicket";
 import { useToast } from "../components/Toast";
 import { useApp } from "../context/AppContext";
 import { formatAllocationSeats } from "../utils/export";
+import type { CelebrationPackage } from "../types";
+import { PACKAGE_OPTIONS } from "../utils/packages";
 import {
   downloadTicketPdf,
   downloadTicketPng,
@@ -32,8 +34,7 @@ export function Tickets() {
   const [customName, setCustomName] = useState("");
   const [customSeats, setCustomSeats] = useState("");
   const [customCount, setCustomCount] = useState("1");
-  const [customBeverages, setCustomBeverages] = useState(false);
-  const [customMerchandise, setCustomMerchandise] = useState(false);
+  const [customPackage, setCustomPackage] = useState<CelebrationPackage>("");
   const [screenNumber, setScreenNumber] = useState(showDetails.screenNumber);
   const [showTime, setShowTime] = useState(showDetails.showTime);
   const [customNotes, setCustomNotes] = useState("");
@@ -67,8 +68,7 @@ export function Tickets() {
         personName: selectedAllocation.personName,
         seatsLabel: formatAllocationSeats(selectedAllocation),
         seatCount: selectedAllocation.seatIds.length,
-        beverages: Boolean(selectedAllocation.beverages),
-        merchandise: Boolean(selectedAllocation.merchandise),
+        celebrationPackage: selectedAllocation.celebrationPackage ?? "",
         notes: selectedAllocation.notes,
         ticketCode: shortCode(selectedAllocation.id),
         ...shared,
@@ -79,8 +79,7 @@ export function Tickets() {
       personName: customName.trim() || "Guest Warrior",
       seatsLabel: customSeats.trim() || "General Admission",
       seatCount: Number.isFinite(count) && count > 0 ? count : 1,
-      beverages: customBeverages,
-      merchandise: customMerchandise,
+      celebrationPackage: customPackage,
       notes: customNotes.trim() || undefined,
       ticketCode: customCode,
       ...shared,
@@ -91,8 +90,7 @@ export function Tickets() {
     customName,
     customSeats,
     customCount,
-    customBeverages,
-    customMerchandise,
+    customPackage,
     screenNumber,
     showTime,
     customNotes,
@@ -283,26 +281,43 @@ export function Tickets() {
                   onChange={(e) => setCustomCount(e.target.value)}
                 />
               </div>
-              <fieldset className="check-group">
-                <legend>Add-ons</legend>
-                <label className="check-row" htmlFor="ticket-beverages">
+              <fieldset className="option-group">
+                <legend>Celebration Package</legend>
+                <label
+                  className={`option-card${customPackage === "" ? " selected" : ""}`}
+                  htmlFor="ticket-package-none"
+                >
                   <input
-                    id="ticket-beverages"
-                    type="checkbox"
-                    checked={customBeverages}
-                    onChange={(e) => setCustomBeverages(e.target.checked)}
+                    id="ticket-package-none"
+                    type="radio"
+                    name="ticket-package"
+                    checked={customPackage === ""}
+                    onChange={() => setCustomPackage("")}
                   />
-                  <span>🥤 Beverages</span>
+                  <span className="option-card-copy">
+                    <strong>None</strong>
+                    <span>Ticket only</span>
+                  </span>
                 </label>
-                <label className="check-row" htmlFor="ticket-merchandise">
-                  <input
-                    id="ticket-merchandise"
-                    type="checkbox"
-                    checked={customMerchandise}
-                    onChange={(e) => setCustomMerchandise(e.target.checked)}
-                  />
-                  <span>🧢 Merchandise</span>
-                </label>
+                {PACKAGE_OPTIONS.map((option) => (
+                  <label
+                    key={option.value}
+                    className={`option-card${customPackage === option.value ? " selected" : ""}`}
+                    htmlFor={`ticket-package-${option.value}`}
+                  >
+                    <input
+                      id={`ticket-package-${option.value}`}
+                      type="radio"
+                      name="ticket-package"
+                      checked={customPackage === option.value}
+                      onChange={() => setCustomPackage(option.value)}
+                    />
+                    <span className="option-card-copy">
+                      <strong>{option.shortLabel}</strong>
+                      <span>{option.description}</span>
+                    </span>
+                  </label>
+                ))}
               </fieldset>
               <div className="field">
                 <label htmlFor="ticket-notes">Notes</label>

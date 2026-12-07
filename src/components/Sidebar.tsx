@@ -37,6 +37,7 @@ export function Sidebar({ open, onClose }: Props) {
         aria-hidden={!open}
       />
       <aside
+        id="app-sidebar"
         className={`sidebar${open ? " open" : ""}`}
         aria-label="Main navigation"
       >

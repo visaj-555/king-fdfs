@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
@@ -15,17 +15,56 @@ const titles: Record<string, { title: string; subtitle: string }> = {
   '/settings': { title: 'Settings', subtitle: 'Data & application' },
 };
 
+const MOBILE_NAV_MQ = '(max-width: 1023px)';
+
 export function Layout() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
   const meta = titles[pathname] ?? titles['/'];
 
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.classList.add('nav-open');
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
+
+    const onResize = () => {
+      if (!window.matchMedia(MOBILE_NAV_MQ).matches) setOpen(false);
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('resize', onResize);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.documentElement.classList.remove('nav-open');
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [open]);
+
   return (
     <div className="app-shell">
       <Sidebar open={open} onClose={() => setOpen(false)} />
       <div className="main">
-        <Header title={meta.title} subtitle={meta.subtitle} onMenu={() => setOpen(true)} />
-        <Outlet />
+        <Header
+          title={meta.title}
+          subtitle={meta.subtitle}
+          onMenu={() => setOpen((current) => !current)}
+          menuOpen={open}
+        />
+        <div className="page-content">
+          <Outlet />
+        </div>
       </div>
     </div>
   );

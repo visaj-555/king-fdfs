@@ -17,16 +17,17 @@ export function ConfirmDialog({
 }: Props) {
   if (!open) return null;
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true">
-      <div className="modal">
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div className="modal modal-confirm">
+        <div className="modal-sheet-handle" aria-hidden />
         <div className="modal-header">
-          <h3>{title}</h3>
+          <h3 id="confirm-title">{title}</h3>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onCancel} aria-label="Close">
             ×
           </button>
         </div>
-        <p style={{ color: 'var(--muted)', marginTop: 0 }}>{message}</p>
-        <div className="actions" style={{ justifyContent: 'flex-end' }}>
+        <p className="modal-message">{message}</p>
+        <div className="actions modal-footer-primary">
           <button type="button" className="btn btn-ghost" onClick={onCancel}>
             Cancel
           </button>

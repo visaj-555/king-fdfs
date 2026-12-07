@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { Allocation, PaymentStatus, SeatStatus } from '../types';
+import type { Allocation, CelebrationPackage, PaymentStatus, SeatStatus } from '../types';
+import { PACKAGE_OPTIONS } from '../utils/packages';
 
 export interface AllocationFormValues {
   personName: string;
@@ -7,8 +8,7 @@ export interface AllocationFormValues {
   seatIds: string[];
   allocationDate: string;
   paymentStatus: PaymentStatus;
-  beverages: boolean;
-  merchandise: boolean;
+  celebrationPackage: CelebrationPackage;
   notes: string;
   status: SeatStatus;
 }
@@ -31,8 +31,7 @@ const empty = (): AllocationFormValues => ({
   seatIds: [],
   allocationDate: new Date().toISOString().slice(0, 10),
   paymentStatus: 'Pending',
-  beverages: false,
-  merchandise: false,
+  celebrationPackage: '',
   notes: '',
   status: 'allocated',
 });
@@ -59,8 +58,7 @@ export function AllocationModal({
         seatIds: initial.seatIds,
         allocationDate: initial.allocationDate,
         paymentStatus: initial.paymentStatus,
-        beverages: Boolean(initial.beverages),
-        merchandise: Boolean(initial.merchandise),
+        celebrationPackage: initial.celebrationPackage ?? '',
         notes: initial.notes ?? '',
         status: initialStatus ?? 'allocated',
       });
@@ -69,128 +67,167 @@ export function AllocationModal({
     }
   }, [open, initial, seatIds, initialStatus]);
 
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open, onClose]);
+
   if (!open) return null;
 
   const seats = (initial ? form.seatIds : seatIds).join(', ');
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true">
-      <div className="modal">
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="alloc-modal-title">
+      <div className="modal modal-sheet">
+        <div className="modal-sheet-handle" aria-hidden />
         <div className="modal-header">
-          <h3>{title}</h3>
+          <h3 id="alloc-modal-title">{title}</h3>
           <button type="button" className="btn btn-ghost btn-sm" onClick={onClose} aria-label="Close">
             ×
           </button>
         </div>
         <form
-          className="grid"
+          className="modal-form"
           onSubmit={(e) => {
             e.preventDefault();
             onSubmit({ ...form, seatIds: initial ? form.seatIds : seatIds });
           }}
         >
-          <div className="field">
-            <label htmlFor="personName">Person / Group Name *</label>
-            <input
-              id="personName"
-              required
-              value={form.personName}
-              onChange={(e) => setForm((f) => ({ ...f, personName: e.target.value }))}
-            />
-          </div>
-          <div className="field">
-            <label htmlFor="contact">Contact Number</label>
-            <input
-              id="contact"
-              value={form.contact}
-              onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))}
-            />
-          </div>
-          <div className="grid grid-2">
+          <div className="modal-body grid">
             <div className="field">
-              <label>Selected Seats</label>
-              <input value={seats} readOnly />
-            </div>
-            <div className="field">
-              <label>Total Seats</label>
-              <input value={String((initial ? form.seatIds : seatIds).length)} readOnly />
-            </div>
-          </div>
-          {initial && onChangeSeats ? (
-            <button type="button" className="btn btn-ghost" onClick={onChangeSeats}>
-              Change seats on chart
-            </button>
-          ) : null}
-          <div className="grid grid-2">
-            <div className="field">
-              <label htmlFor="allocationDate">Allocation Date</label>
+              <label htmlFor="personName">Person / Group Name *</label>
               <input
-                id="allocationDate"
-                type="date"
-                value={form.allocationDate}
-                onChange={(e) => setForm((f) => ({ ...f, allocationDate: e.target.value }))}
+                id="personName"
+                required
+                value={form.personName}
+                onChange={(e) => setForm((f) => ({ ...f, personName: e.target.value }))}
+                autoComplete="name"
               />
             </div>
             <div className="field">
-              <label htmlFor="paymentStatus">Payment Status</label>
-              <select
-                id="paymentStatus"
-                value={form.paymentStatus}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, paymentStatus: e.target.value as PaymentStatus }))
-                }
+              <label htmlFor="contact">Contact Number</label>
+              <input
+                id="contact"
+                value={form.contact}
+                onChange={(e) => setForm((f) => ({ ...f, contact: e.target.value }))}
+                inputMode="tel"
+                autoComplete="tel"
+              />
+            </div>
+            <div className="grid grid-2">
+              <div className="field">
+                <label>Selected Seats</label>
+                <input value={seats} readOnly />
+              </div>
+              <div className="field">
+                <label>Total Seats</label>
+                <input value={String((initial ? form.seatIds : seatIds).length)} readOnly />
+              </div>
+            </div>
+            {initial && onChangeSeats ? (
+              <button type="button" className="btn btn-ghost" onClick={onChangeSeats}>
+                Change seats on chart
+              </button>
+            ) : null}
+            <div className="grid grid-2">
+              <div className="field">
+                <label htmlFor="allocationDate">Allocation Date</label>
+                <input
+                  id="allocationDate"
+                  type="date"
+                  value={form.allocationDate}
+                  onChange={(e) => setForm((f) => ({ ...f, allocationDate: e.target.value }))}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="paymentStatus">Payment Status</label>
+                <select
+                  id="paymentStatus"
+                  value={form.paymentStatus}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, paymentStatus: e.target.value as PaymentStatus }))
+                  }
+                >
+                  <option>Pending</option>
+                  <option>Paid</option>
+                  <option>Not Applicable</option>
+                </select>
+              </div>
+            </div>
+            {initial ? (
+              <div className="field">
+                <label htmlFor="seatStatus">Seat Status</label>
+                <select
+                  id="seatStatus"
+                  value={form.status}
+                  onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as SeatStatus }))}
+                >
+                  <option value="allocated">Allocated</option>
+                  <option value="sold">Sold</option>
+                </select>
+              </div>
+            ) : null}
+            <fieldset className="option-group">
+              <legend>Celebration Package</legend>
+              <label
+                className={`option-card${form.celebrationPackage === '' ? ' selected' : ''}`}
+                htmlFor="package-none"
               >
-                <option>Pending</option>
-                <option>Paid</option>
-                <option>Not Applicable</option>
-              </select>
-            </div>
-          </div>
-          {initial ? (
+                <input
+                  id="package-none"
+                  type="radio"
+                  name="celebrationPackage"
+                  checked={form.celebrationPackage === ''}
+                  onChange={() => setForm((f) => ({ ...f, celebrationPackage: '' }))}
+                />
+                <span className="option-card-copy">
+                  <strong>None</strong>
+                  <span>Ticket only</span>
+                </span>
+              </label>
+              {PACKAGE_OPTIONS.map((option) => (
+                <label
+                  key={option.value}
+                  className={`option-card${form.celebrationPackage === option.value ? ' selected' : ''}`}
+                  htmlFor={`package-${option.value}`}
+                >
+                  <input
+                    id={`package-${option.value}`}
+                    type="radio"
+                    name="celebrationPackage"
+                    checked={form.celebrationPackage === option.value}
+                    onChange={() =>
+                      setForm((f) => ({ ...f, celebrationPackage: option.value }))
+                    }
+                  />
+                  <span className="option-card-copy">
+                    <strong>{option.shortLabel}</strong>
+                    <span>{option.description}</span>
+                  </span>
+                </label>
+              ))}
+            </fieldset>
             <div className="field">
-              <label htmlFor="seatStatus">Seat Status</label>
-              <select
-                id="seatStatus"
-                value={form.status}
-                onChange={(e) => setForm((f) => ({ ...f, status: e.target.value as SeatStatus }))}
-              >
-                <option value="allocated">Allocated</option>
-                <option value="sold">Sold</option>
-              </select>
+              <label htmlFor="notes">Notes</label>
+              <textarea
+                id="notes"
+                value={form.notes}
+                onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
+              />
             </div>
-          ) : null}
-          <fieldset className="check-group">
-            <legend>Add-ons</legend>
-            <label className="check-row" htmlFor="beverages">
-              <input
-                id="beverages"
-                type="checkbox"
-                checked={form.beverages}
-                onChange={(e) => setForm((f) => ({ ...f, beverages: e.target.checked }))}
-              />
-              <span>🥤 Beverages</span>
-            </label>
-            <label className="check-row" htmlFor="merchandise">
-              <input
-                id="merchandise"
-                type="checkbox"
-                checked={form.merchandise}
-                onChange={(e) => setForm((f) => ({ ...f, merchandise: e.target.checked }))}
-              />
-              <span>🧢 Merchandise</span>
-            </label>
-          </fieldset>
-          <div className="field">
-            <label htmlFor="notes">Notes</label>
-            <textarea
-              id="notes"
-              value={form.notes}
-              onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
-            />
           </div>
-          <div className="actions" style={{ justifyContent: 'space-between' }}>
-            <div className="actions">{extraActions}</div>
-            <div className="actions">
+          <div className="modal-footer">
+            <div className="actions modal-footer-extra">{extraActions}</div>
+            <div className="actions modal-footer-primary">
               <button type="button" className="btn btn-ghost" onClick={onClose}>
                 Cancel
               </button>

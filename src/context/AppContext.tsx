@@ -31,6 +31,7 @@ import { supabase } from '../lib/supabase';
 import type {
   Allocation,
   AppData,
+  CelebrationPackage,
   PaymentStatus,
   SeatStatus,
   Task,
@@ -50,8 +51,7 @@ interface AllocateInput {
   seatIds: string[];
   allocationDate: string;
   paymentStatus: PaymentStatus;
-  beverages?: boolean;
-  merchandise?: boolean;
+  celebrationPackage?: CelebrationPackage;
   screenNumber?: string;
   showTime?: string;
   notes?: string;

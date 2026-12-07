@@ -120,8 +120,7 @@ export function Seats() {
       seatIds: selected,
       allocationDate: seatEditing.allocationDate,
       paymentStatus: seatEditing.paymentStatus,
-      beverages: seatEditing.beverages,
-      merchandise: seatEditing.merchandise,
+      celebrationPackage: seatEditing.celebrationPackage,
       notes: seatEditing.notes,
       screenNumber: seatEditing.screenNumber,
       showTime: seatEditing.showTime,
@@ -149,8 +148,7 @@ export function Seats() {
           seatIds: values.seatIds.length ? values.seatIds : editing.seatIds,
           allocationDate: values.allocationDate,
           paymentStatus: values.paymentStatus,
-          beverages: values.beverages,
-          merchandise: values.merchandise,
+          celebrationPackage: values.celebrationPackage,
           notes: values.notes,
           status: values.status,
         });
@@ -167,8 +165,7 @@ export function Seats() {
           seatIds: values.seatIds,
           allocationDate: values.allocationDate,
           paymentStatus: values.paymentStatus,
-          beverages: values.beverages,
-          merchandise: values.merchandise,
+          celebrationPackage: values.celebrationPackage,
           notes: values.notes,
         });
         setBusy(false);
@@ -258,13 +255,13 @@ export function Seats() {
           onOccupiedClick={openOccupied}
         />
 
-        <div className="card" style={{ marginTop: '1rem', background: 'var(--bg-elevated)' }}>
-          <div className="toolbar" style={{ marginBottom: 0 }}>
-            <div style={{ flex: 1 }}>
+        <div className="card sticky-action-bar" style={{ marginTop: '1rem', background: 'var(--bg-elevated)' }}>
+          <div className="toolbar sticky-action-inner" style={{ marginBottom: 0 }}>
+            <div className="sticky-action-copy">
               <div className="stat-label">Selected ({selected.length})</div>
               <div className="chip-row" style={{ marginTop: 8 }}>
                 {selectedLabels.length === 0 ? (
-                  <span className="empty">No seats selected</span>
+                  <span className="empty" style={{ padding: 0 }}>No seats selected</span>
                 ) : (
                   selectedLabels.map((l) => (
                     <span key={l} className="chip">
@@ -275,14 +272,14 @@ export function Seats() {
               </div>
             </div>
             {!seatEditId ? (
-              <>
+              <div className="actions sticky-action-buttons">
                 <button type="button" className="btn btn-ghost" onClick={() => setSelected([])}>
                   Clear
                 </button>
                 <button type="button" className="btn btn-primary" onClick={openAllocate}>
                   Allocate
                 </button>
-              </>
+              </div>
             ) : null}
           </div>
         </div>

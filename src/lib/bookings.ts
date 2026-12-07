@@ -1,4 +1,11 @@
-import type { Allocation, PaymentStatus, SeatState, SeatStatus } from '../types';
+import type {
+  Allocation,
+  CelebrationPackage,
+  PaymentStatus,
+  SeatState,
+  SeatStatus,
+} from '../types';
+import { flagsFromPackage, packageFromFlags } from '../utils/packages';
 import { createDefaultSeats } from '../utils/storage';
 import { supabase } from './supabase';
 
@@ -44,8 +51,10 @@ export function mapBooking(row: Record<string, unknown>, seatIds: string[]): All
     seatIds,
     allocationDate: String(row.allocation_date ?? '').slice(0, 10),
     paymentStatus: (row.payment_status as PaymentStatus) ?? 'Pending',
-    beverages: Boolean(row.beverages),
-    merchandise: Boolean(row.merchandise),
+    celebrationPackage: packageFromFlags(
+      Boolean(row.beverages),
+      Boolean(row.merchandise),
+    ),
     screenNumber: (row.screen_number as string | null) ?? undefined,
     showTime: (row.show_time as string | null) ?? undefined,
     notes: (row.notes as string | null) ?? undefined,
@@ -100,21 +109,21 @@ export async function rpcAllocate(input: {
   seatIds: string[];
   allocationDate: string;
   paymentStatus: PaymentStatus;
-  beverages?: boolean;
-  merchandise?: boolean;
+  celebrationPackage?: CelebrationPackage;
   screenNumber?: string;
   showTime?: string;
   notes?: string;
   status?: SeatStatus;
 }) {
+  const flags = flagsFromPackage(input.celebrationPackage ?? '');
   const { data, error } = await supabase.rpc('allocate_seats', {
     p_person_name: input.personName,
     p_seat_ids: input.seatIds,
     p_contact: input.contact ?? null,
     p_allocation_date: input.allocationDate,
     p_payment_status: input.paymentStatus,
-    p_beverages: Boolean(input.beverages),
-    p_merchandise: Boolean(input.merchandise),
+    p_beverages: flags.beverages,
+    p_merchandise: flags.merchandise,
     p_screen_number: input.screenNumber ?? null,
     p_show_time: input.showTime ?? null,
     p_notes: input.notes ?? null,
@@ -128,6 +137,10 @@ export async function rpcUpdateBooking(
   id: string,
   patch: Partial<Omit<Allocation, 'id' | 'createdAt'>> & { status?: SeatStatus }
 ) {
+  const flags =
+    patch.celebrationPackage === undefined
+      ? null
+      : flagsFromPackage(patch.celebrationPackage);
   const { error } = await supabase.rpc('update_booking', {
     p_booking_id: id,
     p_person_name: patch.personName ?? null,
@@ -135,8 +148,8 @@ export async function rpcUpdateBooking(
     p_contact: patch.contact === undefined ? null : patch.contact ?? '',
     p_allocation_date: patch.allocationDate ?? null,
     p_payment_status: patch.paymentStatus ?? null,
-    p_beverages: patch.beverages ?? null,
-    p_merchandise: patch.merchandise ?? null,
+    p_beverages: flags?.beverages ?? null,
+    p_merchandise: flags?.merchandise ?? null,
     p_screen_number: patch.screenNumber === undefined ? null : patch.screenNumber ?? '',
     p_show_time: patch.showTime === undefined ? null : patch.showTime ?? '',
     p_notes: patch.notes === undefined ? null : patch.notes ?? '',

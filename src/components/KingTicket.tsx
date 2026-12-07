@@ -4,13 +4,14 @@ import kingPoster from '../assets/king-title.webp';
 import dateAsset from '../assets/Distressed Red Date on Black.png';
 import pvrLogo from '../assets/pvr-inox-logo.png';
 import srkLogo from '../assets/srk-warriors-logo.png';
+import type { CelebrationPackage } from '../types';
+import { packageOption } from '../utils/packages';
 
 export interface TicketViewModel {
   personName: string;
   seatsLabel: string;
   seatCount: number;
-  beverages?: boolean;
-  merchandise?: boolean;
+  celebrationPackage?: CelebrationPackage;
   screenNumber?: string;
   showTime?: string;
   notes?: string;
@@ -23,6 +24,8 @@ interface Props {
 }
 
 export function KingTicket({ ticket, ticketRef }: Props) {
+  const selectedPackage = packageOption(ticket.celebrationPackage ?? '');
+
   return (
     <div className="king-ticket-stage">
       <div
@@ -133,14 +136,16 @@ export function KingTicket({ ticket, ticketRef }: Props) {
               </p>
             </div>
 
-            {ticket.beverages || ticket.merchandise ? (
-              <div className="king-ticket-addons" aria-label="Add-ons">
-                {ticket.beverages ? (
-                  <span className="king-ticket-addon on">🥤 Beverages ✓</span>
-                ) : null}
-                {ticket.merchandise ? (
-                  <span className="king-ticket-addon on">🧢 Merchandise ✓</span>
-                ) : null}
+            {selectedPackage ? (
+              <div className="king-ticket-addons" aria-label="Celebration package">
+                <span className="king-ticket-addon on">
+                  {selectedPackage.shortLabel} Package
+                </span>
+                {selectedPackage.ticketLines.map((line) => (
+                  <span key={line} className="king-ticket-addon on">
+                    {line} ✓
+                  </span>
+                ))}
               </div>
             ) : null}
 

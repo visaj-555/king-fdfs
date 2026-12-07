@@ -2,6 +2,8 @@ export type SeatStatus = 'available' | 'allocated' | 'sold';
 export type PaymentStatus = 'Pending' | 'Paid' | 'Not Applicable';
 export type TaskStatus = 'Todo' | 'In Progress' | 'Done';
 export type Priority = 'Low' | 'Medium' | 'High';
+/** '' = no package; stored as beverages/merchandise flags in DB */
+export type CelebrationPackage = '' | '400' | '600';
 
 export interface SeatDef {
   id: string;
@@ -23,8 +25,7 @@ export interface Allocation {
   seatIds: string[];
   allocationDate: string;
   paymentStatus: PaymentStatus;
-  beverages: boolean;
-  merchandise: boolean;
+  celebrationPackage: CelebrationPackage;
   screenNumber?: string;
   showTime?: string;
   notes?: string;
