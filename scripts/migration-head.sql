@@ -79,8 +79,8 @@ CREATE TABLE IF NOT EXISTS public.bookings (
   allocation_date date NOT NULL DEFAULT CURRENT_DATE,
   payment_status text NOT NULL DEFAULT 'Pending'
     CHECK (payment_status IN ('Pending', 'Paid', 'Not Applicable')),
-  beverages boolean NOT NULL DEFAULT false,
-  merchandise boolean NOT NULL DEFAULT false,
+  celebration_package text NOT NULL DEFAULT ''
+    CHECK (celebration_package IN ('', '400', '600')),
   screen_number text NULL,
   show_time text NULL,
   notes text NULL,

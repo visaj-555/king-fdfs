@@ -1,6 +1,6 @@
 import { DEFAULT_CATEGORIES, SEATING_LAYOUT } from '../data/seatingConfig';
 import type { AppData, SeatState } from '../types';
-import { packageFromFlags } from './packages';
+import { normalizeCelebrationPackage } from './packages';
 
 export const STORAGE_KEY = 'king-fdfs-data-v1';
 export const DATA_VERSION = 1;
@@ -33,21 +33,12 @@ export function loadData(): AppData {
     for (const [id, state] of Object.entries(parsed.seats ?? {})) {
       if (seats[id]) seats[id] = state;
     }
-    const allocations = (parsed.allocations ?? []).map((a) => {
-      const legacy = a as {
-        beverages?: boolean;
-        merchandise?: boolean;
-        celebrationPackage?: AppData['allocations'][number]['celebrationPackage'];
-      };
-      return {
-        ...a,
-        celebrationPackage:
-          legacy.celebrationPackage ??
-          packageFromFlags(Boolean(legacy.beverages), Boolean(legacy.merchandise)),
-        screenNumber: a.screenNumber?.trim() || undefined,
-        showTime: a.showTime?.trim() || undefined,
-      };
-    });
+    const allocations = (parsed.allocations ?? []).map((a) => ({
+      ...a,
+      celebrationPackage: normalizeCelebrationPackage(a.celebrationPackage),
+      screenNumber: a.screenNumber?.trim() || undefined,
+      showTime: a.showTime?.trim() || undefined,
+    }));
     return {
       ...createDefaultData(),
       ...parsed,

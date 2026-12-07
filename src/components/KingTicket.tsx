@@ -2,6 +2,7 @@ import type { RefObject } from 'react';
 import crownAsset from '../assets/crown.webp';
 import kingPoster from '../assets/king-title.webp';
 import dateAsset from '../assets/Distressed Red Date on Black.png';
+import merchandiseAsset from '../assets/merchandise.png';
 import pvrLogo from '../assets/pvr-inox-logo.png';
 import srkLogo from '../assets/srk-warriors-logo.png';
 import type { CelebrationPackage } from '../types';
@@ -25,6 +26,7 @@ interface Props {
 
 export function KingTicket({ ticket, ticketRef }: Props) {
   const selectedPackage = packageOption(ticket.celebrationPackage ?? '');
+  const includesMerchandise = ticket.celebrationPackage === '600';
 
   return (
     <div className="king-ticket-stage">
@@ -146,6 +148,26 @@ export function KingTicket({ ticket, ticketRef }: Props) {
                     {line} ✓
                   </span>
                 ))}
+              </div>
+            ) : null}
+
+            {includesMerchandise ? (
+              <div className="king-ticket-merch" aria-label="Included merchandise">
+                <div className="king-ticket-merch-copy">
+                  <span className="king-ticket-label">Included Merchandise</span>
+                  <strong className="king-ticket-value">KING T-Shirt</strong>
+                  <p className="king-ticket-merch-note">
+                    Front + back design · Team SRK Warriors
+                  </p>
+                </div>
+                <img
+                  src={merchandiseAsset}
+                  alt="KING merchandise t-shirt front and back"
+                  className="king-ticket-merch-img"
+                  width={640}
+                  height={360}
+                  decoding="async"
+                />
               </div>
             ) : null}
 

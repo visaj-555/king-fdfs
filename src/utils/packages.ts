@@ -25,22 +25,9 @@ export const PACKAGE_OPTIONS: {
   },
 ];
 
-export function packageFromFlags(
-  beverages: boolean,
-  merchandise: boolean,
-): CelebrationPackage {
-  if (merchandise) return '600';
-  if (beverages) return '400';
+export function normalizeCelebrationPackage(value: unknown): CelebrationPackage {
+  if (value === '400' || value === '600') return value;
   return '';
-}
-
-export function flagsFromPackage(pkg: CelebrationPackage): {
-  beverages: boolean;
-  merchandise: boolean;
-} {
-  if (pkg === '600') return { beverages: false, merchandise: true };
-  if (pkg === '400') return { beverages: true, merchandise: false };
-  return { beverages: false, merchandise: false };
 }
 
 export function packageLabel(pkg: CelebrationPackage): string {

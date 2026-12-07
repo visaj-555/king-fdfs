@@ -2,7 +2,7 @@ export type SeatStatus = 'available' | 'allocated' | 'sold';
 export type PaymentStatus = 'Pending' | 'Paid' | 'Not Applicable';
 export type TaskStatus = 'Todo' | 'In Progress' | 'Done';
 export type Priority = 'Low' | 'Medium' | 'High';
-/** '' = no package; stored as beverages/merchandise flags in DB */
+/** '' = no package; stored as bookings.celebration_package */
 export type CelebrationPackage = '' | '400' | '600';
 
 export interface SeatDef {
