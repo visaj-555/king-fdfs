@@ -2729,10 +2729,10 @@ table.data tr:hover td {
 }
 
 .king-card {
-  --seat-left: 71.5%;
-  --seat-top: 73.6%;
-  --seat-width: 15.8%;
-  --seat-height: 7.6%;
+  --seat-left: 71.48%;
+  --seat-top: 78.41%;
+  --seat-width: 15.78%;
+  --seat-height: 6.02%;
   position: relative;
   width: min(100%, 560px);
   aspect-ratio: 85.6 / 53.98;
@@ -2775,7 +2775,7 @@ table.data tr:hover td {
 .king-card-seat-fill span {
   display: block;
   font-family: Arial, Helvetica, sans-serif;
-  font-size: 4.6cqw;
+  font-size: 3.7cqw;
   font-weight: 800;
   letter-spacing: 0.04em;
   line-height: 1;
@@ -2828,7 +2828,7 @@ table.data tr:hover td {
 }
 
 .king-card-export-host .king-card-seat-fill span {
-  font-size: 52px;
+  font-size: 42px;
   transform: translateY(-2px);
 }
 

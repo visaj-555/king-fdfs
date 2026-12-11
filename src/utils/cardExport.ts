@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf';
 import backCardUrl from '../assets/back-card.webp';
-import frontCardUrl from '../assets/front-card-1.png';
+import frontCardUrl from '../assets/front-card-3.png';
 
 /** ISO/IEC 7810 ID-1 / CR80 — ATM / credit card (landscape) */
 export const CARD_WIDTH_MM = 85.6;
@@ -22,12 +22,12 @@ const CROP_MARK_LEN_MM = 3;
 const CROP_MARK_GAP_MM = 1.5;
 const JPEG_QUALITY = 0.95;
 
-/** Measured seat fill box on front-card-1.png (1578×996) */
+/** Measured seat fill box on front-card-3.png (1578×996) */
 const SEAT_BOX = {
   left: 0.7148,
-  top: 0.74,
+  top: 0.7841,
   width: 0.1578,
-  height: 0.0703,
+  height: 0.0602,
 };
 
 export type PaperSize = 'a4' | 'a3';
@@ -103,7 +103,7 @@ function drawFrontCard(
   ctx.rect(x, y, w, h);
   ctx.clip();
 
-  const fontSize = Math.round(h * 0.62);
+  const fontSize = Math.round(h * 0.5);
   ctx.font = `800 ${fontSize}px Arial, Helvetica, sans-serif`;
   ctx.fillStyle = '#111111';
   ctx.textAlign = 'center';

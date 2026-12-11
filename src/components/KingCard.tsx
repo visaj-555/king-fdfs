@@ -1,6 +1,6 @@
 import type { RefObject } from 'react';
 import backCardArt from '../assets/back-card.webp';
-import frontCardArt from '../assets/front-card-1.png';
+import frontCardArt from '../assets/front-card-3.png';
 
 export type CardSide = 'front' | 'back';
 
