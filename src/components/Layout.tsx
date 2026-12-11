@@ -10,6 +10,10 @@ const titles: Record<string, { title: string; subtitle: string }> = {
     title: 'Ticket Generator',
     subtitle: 'King theme · PNG & PDF download',
   },
+  '/cards': {
+    title: 'Card Generator',
+    subtitle: 'A4 print · Mastercard size front & back',
+  },
   '/checklist': { title: 'Event Checklist', subtitle: 'FDFS task management' },
   '/notes': { title: 'Notes', subtitle: 'General event notes' },
   '/settings': { title: 'Settings', subtitle: 'Data & application' },

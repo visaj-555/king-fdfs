@@ -1,4 +1,4 @@
-import { Download, FileImage, Save, Ticket as TicketIcon } from "lucide-react";
+import { Download, FileImage, Save, Ticket as TicketIcon, Wand2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { KingTicket, type TicketViewModel } from "../components/KingTicket";
 import { useToast } from "../components/Toast";
@@ -135,206 +135,170 @@ export function Tickets() {
   };
 
   return (
-    <div className="tickets-page">
-      <section className="card tickets-intro">
-        <div className="tickets-intro-copy">
-          <p className="stat-label">Special Feature</p>
-          <h3 className="section-title" style={{ margin: 0 }}>
-            King Theme Ticket Generator
-          </h3>
-          <p className="page-sub" style={{ marginTop: "0.35rem" }}>
-            Build cinematic FDFS passes for SRK Warriors Ahmedabad, then
-            download as PNG or PDF.
-          </p>
-        </div>
-        <div className="toolbar" style={{ marginBottom: 0 }}>
+    <div className="tickets-page tickets-page-simple">
+      <section className="card tickets-simple-controls">
+        <div className="tickets-mode-switch" role="tablist" aria-label="Ticket source">
           <button
             type="button"
-            className="btn btn-primary"
-            disabled={busy !== null}
-            onClick={() => void runDownload("png")}
+            role="tab"
+            aria-selected={mode === "allocation"}
+            className={`tickets-mode-btn${mode === "allocation" ? " active" : ""}`}
+            onClick={() => setMode("allocation")}
           >
-            <FileImage size={16} aria-hidden />
-            {busy === "png" ? "Preparing…" : "Download PNG"}
+            <TicketIcon size={14} aria-hidden /> Allocation
           </button>
           <button
             type="button"
-            className="btn btn-ghost"
-            disabled={busy !== null}
-            onClick={() => void runDownload("pdf")}
+            role="tab"
+            aria-selected={mode === "custom"}
+            className={`tickets-mode-btn${mode === "custom" ? " active" : ""}`}
+            onClick={() => setMode("custom")}
           >
-            <Download size={16} aria-hidden />
-            {busy === "pdf" ? "Preparing…" : "Download PDF"}
+            <Wand2 size={14} aria-hidden /> Custom
           </button>
         </div>
-      </section>
 
-      <section className="card">
-        <h3 className="section-title" style={{ marginTop: 0 }}>
-          Global show details
-        </h3>
-        <p className="page-sub" style={{ marginBottom: "0.85rem" }}>
-          Same screen number and show time on every ticket.
-        </p>
-        <div className="grid grid-2" style={{ gap: "0.85rem" }}>
+        {mode === "allocation" ? (
           <div className="field">
-            <label htmlFor="ticket-screen">Screen Number</label>
-            <input
-              id="ticket-screen"
-              value={screenNumber}
-              onChange={(e) => setScreenNumber(e.target.value)}
-              placeholder="e.g. Audi 3"
-            />
+            <label htmlFor="ticket-allocation">Guest</label>
+            {data.allocations.length ? (
+              <select
+                id="ticket-allocation"
+                value={allocationId}
+                onChange={(e) => setAllocationId(e.target.value)}
+                disabled={busy !== null}
+              >
+                {data.allocations.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.personName} · {a.seatIds.length} seat
+                    {a.seatIds.length === 1 ? "" : "s"}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <p className="page-sub" role="status" style={{ margin: 0 }}>
+                No allocations yet — switch to Custom.
+              </p>
+            )}
           </div>
-          <div className="field">
-            <label htmlFor="ticket-showtime">Show Time</label>
-            <input
-              id="ticket-showtime"
-              value={showTime}
-              onChange={(e) => setShowTime(e.target.value)}
-              placeholder="e.g. 10:00 AM"
-            />
-          </div>
+        ) : (
+          <>
+            <div className="field">
+              <label htmlFor="ticket-name">Guest name</label>
+              <input
+                id="ticket-name"
+                value={customName}
+                onChange={(e) => setCustomName(e.target.value)}
+                placeholder="Warrior name"
+                autoComplete="name"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="ticket-seats">Seats</label>
+              <input
+                id="ticket-seats"
+                value={customSeats}
+                onChange={(e) => setCustomSeats(e.target.value)}
+                placeholder="H: 08, 09"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="ticket-count">Count</label>
+              <input
+                id="ticket-count"
+                type="number"
+                min={1}
+                value={customCount}
+                onChange={(e) => setCustomCount(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="ticket-package">Package</label>
+              <select
+                id="ticket-package"
+                value={customPackage}
+                onChange={(e) =>
+                  setCustomPackage(e.target.value as CelebrationPackage)
+                }
+              >
+                <option value="">None</option>
+                {PACKAGE_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.shortLabel}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="field tickets-simple-notes">
+              <label htmlFor="ticket-notes">Notes</label>
+              <input
+                id="ticket-notes"
+                value={customNotes}
+                onChange={(e) => setCustomNotes(e.target.value)}
+                placeholder="Optional"
+              />
+            </div>
+          </>
+        )}
+
+        <div className="field">
+          <label htmlFor="ticket-screen">Screen</label>
+          <input
+            id="ticket-screen"
+            value={screenNumber}
+            onChange={(e) => setScreenNumber(e.target.value)}
+            placeholder="Audi 3"
+          />
         </div>
+        <div className="field">
+          <label htmlFor="ticket-showtime">Show time</label>
+          <input
+            id="ticket-showtime"
+            value={showTime}
+            onChange={(e) => setShowTime(e.target.value)}
+            placeholder="10:00 AM"
+          />
+        </div>
+
         <button
           type="button"
-          className="btn btn-primary"
-          style={{ marginTop: "0.85rem" }}
+          className="btn btn-ghost"
           disabled={saving || !hasShowDetailsChanges}
           onClick={saveShowDetails}
         >
           <Save size={16} aria-hidden />
-          {saving ? "Saving…" : "Save for all tickets"}
+          {saving ? "Saving…" : "Save show"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-primary"
+          disabled={busy !== null}
+          onClick={() => void runDownload("png")}
+        >
+          <FileImage size={16} aria-hidden />
+          {busy === "png" ? "Preparing…" : "PNG"}
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={busy !== null}
+          onClick={() => void runDownload("pdf")}
+        >
+          <Download size={16} aria-hidden />
+          {busy === "pdf" ? "Preparing…" : "PDF"}
         </button>
       </section>
 
-      <div className="tickets-layout">
-        <section className="card tickets-form">
-          <div className="toolbar" style={{ marginBottom: "1rem" }}>
-            <button
-              type="button"
-              className={`btn btn-sm${mode === "allocation" ? " btn-primary" : " btn-ghost"}`}
-              onClick={() => setMode("allocation")}
-            >
-              <TicketIcon size={14} aria-hidden /> From Allocation
-            </button>
-            <button
-              type="button"
-              className={`btn btn-sm${mode === "custom" ? " btn-primary" : " btn-ghost"}`}
-              onClick={() => setMode("custom")}
-            >
-              Custom Ticket
-            </button>
-          </div>
+      <p className="page-sub cards-simple-hint">
+        Live preview · download PNG or PDF for print / share.
+      </p>
 
-          {mode === "allocation" ? (
-            <div className="field">
-              <label htmlFor="ticket-allocation">Allocation</label>
-              {data.allocations.length ? (
-                <select
-                  id="ticket-allocation"
-                  value={allocationId}
-                  onChange={(e) => setAllocationId(e.target.value)}
-                >
-                  {data.allocations.map((a) => (
-                    <option key={a.id} value={a.id}>
-                      {a.personName} · {a.seatIds.length} seat
-                      {a.seatIds.length === 1 ? "" : "s"}
-                    </option>
-                  ))}
-                </select>
-              ) : (
-                <p className="page-sub" role="status">
-                  No allocations yet. Allocate seats first, or switch to Custom
-                  Ticket.
-                </p>
-              )}
-            </div>
-          ) : (
-            <div className="grid" style={{ gap: "0.85rem" }}>
-              <div className="field">
-                <label htmlFor="ticket-name">Guest name</label>
-                <input
-                  id="ticket-name"
-                  value={customName}
-                  onChange={(e) => setCustomName(e.target.value)}
-                  placeholder="Warrior name"
-                  autoComplete="name"
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="ticket-seats">Seats</label>
-                <input
-                  id="ticket-seats"
-                  value={customSeats}
-                  onChange={(e) => setCustomSeats(e.target.value)}
-                  placeholder="H: 08, 09"
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="ticket-count">Seat count</label>
-                <input
-                  id="ticket-count"
-                  type="number"
-                  min={1}
-                  value={customCount}
-                  onChange={(e) => setCustomCount(e.target.value)}
-                />
-              </div>
-              <fieldset className="option-group">
-                <legend>Celebration Package</legend>
-                <label
-                  className={`option-card${customPackage === "" ? " selected" : ""}`}
-                  htmlFor="ticket-package-none"
-                >
-                  <input
-                    id="ticket-package-none"
-                    type="radio"
-                    name="ticket-package"
-                    checked={customPackage === ""}
-                    onChange={() => setCustomPackage("")}
-                  />
-                  <span className="option-card-copy">
-                    <strong>None</strong>
-                    <span>Ticket only</span>
-                  </span>
-                </label>
-                {PACKAGE_OPTIONS.map((option) => (
-                  <label
-                    key={option.value}
-                    className={`option-card${customPackage === option.value ? " selected" : ""}`}
-                    htmlFor={`ticket-package-${option.value}`}
-                  >
-                    <input
-                      id={`ticket-package-${option.value}`}
-                      type="radio"
-                      name="ticket-package"
-                      checked={customPackage === option.value}
-                      onChange={() => setCustomPackage(option.value)}
-                    />
-                    <span className="option-card-copy">
-                      <strong>{option.shortLabel}</strong>
-                      <span>{option.description}</span>
-                    </span>
-                  </label>
-                ))}
-              </fieldset>
-              <div className="field">
-                <label htmlFor="ticket-notes">Notes</label>
-                <textarea
-                  id="ticket-notes"
-                  rows={3}
-                  value={customNotes}
-                  onChange={(e) => setCustomNotes(e.target.value)}
-                  placeholder="Optional note on the ticket"
-                />
-              </div>
-            </div>
-          )}
-        </section>
-
+      <section className="card cards-simple-preview tickets-simple-preview">
+        <p className="stat-label">
+          Preview · {ticket.personName} · {ticket.ticketCode}
+        </p>
         <KingTicket ticket={ticket} ticketRef={ticketRef} />
-      </div>
+      </section>
     </div>
   );
 }

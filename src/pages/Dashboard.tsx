@@ -1,11 +1,37 @@
-import { CalendarDays, FileDown } from "lucide-react";
-import { Link } from "react-router-dom";
-import kingTitle from "../assets/king-title.webp";
-import poster1 from "../assets/poster-1.webp";
-import poster2 from "../assets/poster-2.webp";
-import { StatCard } from "../components/StatCard";
-import { useApp } from "../context/AppContext";
-import { exportDashboardPdf } from "../utils/export";
+import {
+  CalendarCheck,
+  CalendarDays,
+  CreditCard,
+  FileDown,
+  NotebookPen,
+  Sofa,
+  Ticket,
+} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import kingTitle from '../assets/king-title.webp';
+import poster1 from '../assets/poster-1.webp';
+import poster2 from '../assets/poster-2.webp';
+import { StatCard } from '../components/StatCard';
+import { useApp } from '../context/AppContext';
+import { exportDashboardPdf } from '../utils/export';
+
+const quickLinks = [
+  { to: '/seats', label: 'Seat Booking', hint: 'Allocate & manage', icon: Sofa },
+  { to: '/tickets', label: 'Tickets', hint: 'Theme ticket PDF', icon: Ticket },
+  { to: '/cards', label: 'Cards', hint: 'A4 row print', icon: CreditCard },
+  {
+    to: '/checklist',
+    label: 'Checklist',
+    hint: 'Event tasks',
+    icon: CalendarCheck,
+  },
+  { to: '/notes', label: 'Notes', hint: 'Quick notes', icon: NotebookPen },
+];
+
+const posters = [
+  { src: poster1, alt: 'KING theatrical poster 1', caption: 'Main key art' },
+  { src: poster2, alt: 'KING theatrical poster 2', caption: 'Second look' },
+];
 
 export function Dashboard() {
   const { data, seatStats, taskStats } = useApp();
@@ -16,15 +42,10 @@ export function Dashboard() {
   const importantNotes = data.notes.slice(0, 3);
 
   return (
-    <div className="grid" style={{ gap: "1.25rem" }}>
-      <section className="dashboard-hero" aria-label="KING FDFS hero">
+    <div className="dashboard-page">
+      <section className="dashboard-hero dashboard-hero-v2" aria-label="KING FDFS hero">
         <div className="dashboard-hero-media" aria-hidden>
-          <img
-            src={poster1}
-            alt=""
-            decoding="async"
-            fetchPriority="high"
-          />
+          <img src={poster1} alt="" decoding="async" fetchPriority="high" />
         </div>
         <div className="dashboard-hero-copy">
           <p className="dashboard-hero-kicker">First Day First Show</p>
@@ -38,162 +59,213 @@ export function Dashboard() {
             />
           </h2>
           <p className="dashboard-hero-meta">
-            Live seat & event command center for INOX Himalaya Mall, Ahmedabad.
+            Command center for INOX Himalaya Mall · Ahmedabad
           </p>
-          <div className="dashboard-hero-date">
-            <CalendarDays size={14} aria-hidden />
-            24 DEC 2026 · Shah Rukh Khan
+          <p className="dashboard-hero-admin">Admin: Mizan</p>
+          <div className="dashboard-hero-actions">
+            <div className="dashboard-hero-date">
+              <CalendarDays size={14} aria-hidden />
+              24 DEC 2026 · Shah Rukh Khan
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary btn-sm"
+              onClick={() => exportDashboardPdf(seatStats, taskStats)}
+            >
+              <FileDown size={14} aria-hidden />
+              Export PDF
+            </button>
           </div>
         </div>
       </section>
 
-      <div className="grid grid-2">
-        <div className="hero-banner">
-          <img
-            src={poster1}
-            alt="KING movie poster"
-            loading="lazy"
-            decoding="async"
-          />
-          <div className="hero-copy">
-            <h2>KING</h2>
-            <p>First Day First Show · INOX Himalaya Mall</p>
+      <section className="dashboard-posters" aria-label="KING posters">
+        <div className="dashboard-posters-head">
+          <div>
+            <p className="stat-label">Campaign art</p>
+            <h3 className="section-title" style={{ margin: 0 }}>
+              Posters
+            </h3>
+          </div>
+          <p className="page-sub" style={{ margin: 0 }}>
+            FDFS key visuals for INOX Himalaya Mall
+          </p>
+        </div>
+        <div className="dashboard-poster-grid">
+          {posters.map((poster) => (
+            <figure key={poster.caption} className="dashboard-poster-frame">
+              <img
+                src={poster.src}
+                alt={poster.alt}
+                loading="lazy"
+                decoding="async"
+              />
+              <figcaption>{poster.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      <section className="dashboard-pulse" aria-label="Live statistics">
+        <div className="dashboard-pulse-head">
+          <div>
+            <p className="stat-label">Live pulse</p>
+            <h3 className="section-title" style={{ margin: 0 }}>
+              Seats & checklist
+            </h3>
+          </div>
+          <div className="dashboard-pulse-meters">
+            <div className="dashboard-meter">
+              <div className="dashboard-meter-top">
+                <span>Occupancy</span>
+                <strong>{seatStats.occupancy}%</strong>
+              </div>
+              <div className="progress">
+                <span style={{ width: `${seatStats.occupancy}%` }} />
+              </div>
+            </div>
+            <div className="dashboard-meter">
+              <div className="dashboard-meter-top">
+                <span>Tasks done</span>
+                <strong>{taskStats.completion}%</strong>
+              </div>
+              <div className="progress">
+                <span style={{ width: `${taskStats.completion}%` }} />
+              </div>
+            </div>
           </div>
         </div>
-        <div className="hero-banner">
-          <img
-            src={poster2}
-            alt="KING action poster"
-            loading="lazy"
-            decoding="async"
-          />
-          <div className="hero-copy">
-            <h2>24 DEC 2026</h2>
-            <p>Shah Rukh Khan · Siddharth Anand</p>
-          </div>
-        </div>
-      </div>
 
-      <div className="toolbar" style={{ justifyContent: "space-between" }}>
-        <h3 className="section-title">Live Statistics</h3>
-        <button
-          type="button"
-          className="btn btn-primary"
-          onClick={() => exportDashboardPdf(seatStats, taskStats)}
-        >
-          <FileDown size={16} /> Export Dashboard PDF
-        </button>
-      </div>
-
-      <div>
-        <p className="stat-label" style={{ marginBottom: 8 }}>
-          Seats
-        </p>
-        <div className="grid grid-5" style={{ display: "grid", gap: "1rem" }}>
-          <StatCard label="Total" value={seatStats.total} />
+        <div className="dashboard-stat-grid">
+          <StatCard label="Capacity" value={seatStats.total} />
           <StatCard label="Available" value={seatStats.available} />
           <StatCard label="Allocated" value={seatStats.allocated} />
           <StatCard label="Sold" value={seatStats.sold} />
-          <StatCard label="Occupancy" value={`${seatStats.occupancy}%`} />
+          <StatCard label="Tasks done" value={taskStats.done} />
+          <StatCard label="In progress" value={taskStats.inProgress} />
         </div>
-        <div className="card" style={{ marginTop: "1rem" }}>
-          <div className="stat-label">Seat occupancy</div>
-          <div className="progress">
-            <span style={{ width: `${seatStats.occupancy}%` }} />
-          </div>
-        </div>
-      </div>
+      </section>
 
-      <div>
-        <p className="stat-label" style={{ marginBottom: 8 }}>
-          Checklist
-        </p>
-        <div className="grid grid-5" style={{ display: "grid", gap: "1rem" }}>
-          <StatCard label="Total Tasks" value={taskStats.total} />
-          <StatCard label="Todo" value={taskStats.todo} />
-          <StatCard label="In Progress" value={taskStats.inProgress} />
-          <StatCard label="Done" value={taskStats.done} />
-          <StatCard label="Completion" value={`${taskStats.completion}%`} />
+      <section className="dashboard-launch" aria-label="Quick navigation">
+        <p className="stat-label">Launch</p>
+        <div className="dashboard-launch-grid">
+          {quickLinks.map(({ to, label, hint, icon: Icon }) => (
+            <Link key={to} to={to} className="dashboard-launch-tile">
+              <span className="dashboard-launch-icon" aria-hidden>
+                <Icon size={20} />
+              </span>
+              <span className="dashboard-launch-copy">
+                <strong>{label}</strong>
+                <span>{hint}</span>
+              </span>
+            </Link>
+          ))}
         </div>
-        <div className="card" style={{ marginTop: "1rem" }}>
-          <div className="stat-label">Task completion</div>
-          <div className="progress">
-            <span style={{ width: `${taskStats.completion}%` }} />
-          </div>
-        </div>
-      </div>
+      </section>
 
-      <div className="grid grid-3">
-        <div className="card">
-          <h3 className="section-title" style={{ marginTop: 0 }}>
-            Recent allocations
-          </h3>
+      <section className="dashboard-feed" aria-label="Recent activity">
+        <article className="card dashboard-feed-card">
+          <div className="dashboard-feed-head">
+            <h3 className="section-title" style={{ margin: 0 }}>
+              Allocations
+            </h3>
+            <Link className="dashboard-feed-link" to="/seats">
+              Open
+            </Link>
+          </div>
           {recentAlloc.length === 0 ? (
             <p className="empty">No allocations yet.</p>
           ) : (
-            <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
+            <ul className="dashboard-feed-list">
               {recentAlloc.map((a) => (
-                <li key={a.id} style={{ marginBottom: 8 }}>
-                  <strong>{a.personName}</strong> · {a.seatIds.length} seats ·{" "}
-                  {a.paymentStatus}
+                <li key={a.id}>
+                  <div>
+                    <strong>{a.personName}</strong>
+                    <span>
+                      {a.seatIds.length} seat{a.seatIds.length === 1 ? '' : 's'}
+                    </span>
+                  </div>
+                  <span
+                    className={`badge ${
+                      a.paymentStatus === 'Paid'
+                        ? 'badge-paid'
+                        : a.paymentStatus === 'Pending'
+                          ? 'badge-pending'
+                          : 'badge-na'
+                    }`}
+                  >
+                    {a.paymentStatus}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
-        </div>
-        <div className="card">
-          <h3 className="section-title" style={{ marginTop: 0 }}>
-            Recently updated tasks
-          </h3>
+        </article>
+
+        <article className="card dashboard-feed-card">
+          <div className="dashboard-feed-head">
+            <h3 className="section-title" style={{ margin: 0 }}>
+              Tasks
+            </h3>
+            <Link className="dashboard-feed-link" to="/checklist">
+              Open
+            </Link>
+          </div>
           {recentTasks.length === 0 ? (
             <p className="empty">No tasks yet.</p>
           ) : (
-            <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
+            <ul className="dashboard-feed-list">
               {recentTasks.map((t) => (
-                <li key={t.id} style={{ marginBottom: 8 }}>
-                  <strong>{t.name}</strong> · {t.status}
+                <li key={t.id}>
+                  <div>
+                    <strong>{t.name}</strong>
+                    <span>{t.assignedTo || 'Unassigned'}</span>
+                  </div>
+                  <span
+                    className={`badge ${
+                      t.status === 'Done'
+                        ? 'badge-done'
+                        : t.status === 'In Progress'
+                          ? 'badge-progress'
+                          : 'badge-todo'
+                    }`}
+                  >
+                    {t.status}
+                  </span>
                 </li>
               ))}
             </ul>
           )}
-        </div>
-        <div className="card">
-          <h3 className="section-title" style={{ marginTop: 0 }}>
-            Important notes
-          </h3>
+        </article>
+
+        <article className="card dashboard-feed-card">
+          <div className="dashboard-feed-head">
+            <h3 className="section-title" style={{ margin: 0 }}>
+              Notes
+            </h3>
+            <Link className="dashboard-feed-link" to="/notes">
+              Open
+            </Link>
+          </div>
           {importantNotes.length === 0 ? (
             <p className="empty">No notes yet.</p>
           ) : (
-            <ul style={{ margin: 0, paddingLeft: "1.1rem" }}>
+            <ul className="dashboard-feed-list">
               {importantNotes.map((n) => (
-                <li key={n.id} style={{ marginBottom: 8 }}>
-                  <strong>{n.title}</strong>
+                <li key={n.id}>
+                  <div>
+                    <strong>{n.title}</strong>
+                    <span>
+                      {n.content.trim().slice(0, 72) || 'No content'}
+                      {n.content.trim().length > 72 ? '…' : ''}
+                    </span>
+                  </div>
                 </li>
               ))}
             </ul>
           )}
-        </div>
-      </div>
-
-      <div className="card quick-nav-card">
-        <h3 className="section-title" style={{ marginTop: 0 }}>
-          Quick navigation
-        </h3>
-        <div className="actions">
-          <Link className="btn btn-primary" to="/seats">
-            Seat Booking
-          </Link>
-          <Link className="btn btn-ghost" to="/checklist">
-            Checklist
-          </Link>
-          <Link className="btn btn-ghost" to="/notes">
-            Notes
-          </Link>
-          <Link className="btn btn-ghost" to="/settings">
-            Settings
-          </Link>
-        </div>
-      </div>
+        </article>
+      </section>
     </div>
   );
 }

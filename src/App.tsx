@@ -15,6 +15,9 @@ const Seats = lazy(() => import('./pages/Seats').then((m) => ({ default: m.Seats
 const Tickets = lazy(() =>
   import('./pages/Tickets').then((m) => ({ default: m.Tickets }))
 );
+const Cards = lazy(() =>
+  import('./pages/Cards').then((m) => ({ default: m.Cards }))
+);
 const Checklist = lazy(() =>
   import('./pages/Checklist').then((m) => ({ default: m.Checklist }))
 );
@@ -65,6 +68,14 @@ export default function App() {
                       element={
                         <Suspense fallback={<PageFallback />}>
                           <Tickets />
+                        </Suspense>
+                      }
+                    />
+                    <Route
+                      path="cards"
+                      element={
+                        <Suspense fallback={<PageFallback />}>
+                          <Cards />
                         </Suspense>
                       }
                     />

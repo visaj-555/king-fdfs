@@ -1,5 +1,6 @@
 import {
   CalendarCheck,
+  CreditCard,
   LayoutDashboard,
   LogOut,
   NotebookPen,
@@ -16,6 +17,7 @@ const links = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/seats", label: "Seat Booking", icon: Sofa },
   { to: "/tickets", label: "Tickets", icon: Ticket },
+  { to: "/cards", label: "Cards", icon: CreditCard },
   { to: "/checklist", label: "Event Checklist", icon: CalendarCheck },
   { to: "/notes", label: "Notes", icon: NotebookPen },
   { to: "/settings", label: "Settings", icon: Settings },

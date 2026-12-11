@@ -1,4 +1,4 @@
-import { FileDown, FileSpreadsheet } from 'lucide-react';
+import { FileDown, FileSpreadsheet, Sofa } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { AllocationModal, type AllocationFormValues } from '../components/AllocationModal';
 import { AllocationTable } from '../components/AllocationTable';
@@ -183,8 +183,34 @@ export function Seats() {
   };
 
   return (
-    <div className="grid" style={{ gap: '1.25rem' }}>
-      <div className="grid grid-5" style={{ display: 'grid', gap: '1rem' }}>
+    <div className="seats-page">
+      <section className="seats-hero" aria-label="Seat booking overview">
+        <div className="seats-hero-copy">
+          <p className="stat-label">INOX Himalaya Mall</p>
+          <h3 className="seats-hero-title">
+            <Sofa size={22} aria-hidden />
+            House map
+          </h3>
+          <p className="page-sub" style={{ margin: 0 }}>
+            Tap free seats to allocate · tap filled seats to edit
+          </p>
+        </div>
+        <div className="seats-hero-meter">
+          <div className="dashboard-meter-top">
+            <span>House fill</span>
+            <strong>{seatStats.occupancy}%</strong>
+          </div>
+          <div className="progress seats-hero-progress">
+            <span style={{ width: `${seatStats.occupancy}%` }} />
+          </div>
+          <div className="seats-hero-meta">
+            <span>{seatStats.available} free</span>
+            <span>{seatStats.allocated + seatStats.sold} taken</span>
+          </div>
+        </div>
+      </section>
+
+      <div className="seats-stat-grid">
         <StatCard label="Capacity" value={seatStats.total} />
         <StatCard label="Available" value={seatStats.available} />
         <StatCard label="Allocated" value={seatStats.allocated} />
@@ -192,13 +218,13 @@ export function Seats() {
         <StatCard label="Occupancy" value={`${seatStats.occupancy}%`} />
       </div>
 
-      <div className="card seat-chart-card">
-        <div className="toolbar" style={{ justifyContent: 'space-between' }}>
+      <div className="card seat-chart-card seats-chart-panel">
+        <div className="toolbar seats-chart-toolbar">
           <div>
             <h3 className="section-title" style={{ margin: 0 }}>
               Seating Chart
             </h3>
-            <p className="page-sub">INOX Himalaya Mall layout</p>
+            <p className="page-sub">Screen at the bottom · swipe to scan rows</p>
           </div>
           <div className="actions">
             <button
@@ -255,7 +281,7 @@ export function Seats() {
           onOccupiedClick={openOccupied}
         />
 
-        <div className="card sticky-action-bar" style={{ marginTop: '1rem', background: 'var(--bg-elevated)' }}>
+        <div className="card sticky-action-bar seats-action-bar">
           <div className="toolbar sticky-action-inner" style={{ marginBottom: 0 }}>
             <div className="sticky-action-copy">
               <div className="stat-label">Selected ({selected.length})</div>
@@ -285,10 +311,18 @@ export function Seats() {
         </div>
       </div>
 
-      <div className="card">
-        <h3 className="section-title" style={{ marginTop: 0 }}>
-          Allocations
-        </h3>
+      <div className="card seats-alloc-panel">
+        <div className="seats-alloc-head">
+          <div>
+            <p className="stat-label">Bookings</p>
+            <h3 className="section-title" style={{ margin: 0 }}>
+              Allocations
+            </h3>
+          </div>
+          <span className="seats-alloc-count">
+            {data.allocations.length} group{data.allocations.length === 1 ? '' : 's'}
+          </span>
+        </div>
         <AllocationTable
           allocations={data.allocations}
           onEdit={beginEdit}
