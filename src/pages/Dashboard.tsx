@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import kingTitle from '../assets/king-title.webp';
+import poster3 from '../assets/king-3.jpg';
 import poster1 from '../assets/poster-1.webp';
 import poster2 from '../assets/poster-2.webp';
 import { StatCard } from '../components/StatCard';
@@ -31,6 +32,7 @@ const quickLinks = [
 const posters = [
   { src: poster1, alt: 'KING theatrical poster 1', caption: 'Main key art' },
   { src: poster2, alt: 'KING theatrical poster 2', caption: 'Second look' },
+  { src: poster3, alt: 'KING theatrical poster 3', caption: 'Fear wears the crown' },
 ];
 
 export function Dashboard() {
