@@ -1,6 +1,5 @@
 import {
   CalendarCheck,
-  CalendarDays,
   CreditCard,
   FileDown,
   NotebookPen,
@@ -8,7 +7,6 @@ import {
   Ticket,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import kingTitle from '../assets/king-title.webp';
 import poster3 from '../assets/king-3.jpg';
 import poster1 from '../assets/poster-1.webp';
 import poster2 from '../assets/poster-2.webp';
@@ -46,42 +44,6 @@ export function Dashboard() {
 
   return (
     <div className="dashboard-page">
-      <section className="dashboard-hero dashboard-hero-v2" aria-label="KING FDFS hero">
-        <div className="dashboard-hero-media" aria-hidden>
-          <img src={poster1} alt="" decoding="async" fetchPriority="high" />
-        </div>
-        <div className="dashboard-hero-copy">
-          <p className="dashboard-hero-kicker">First Day First Show</p>
-          <h2 className="dashboard-hero-title">
-            <img
-              src={kingTitle}
-              alt="KING"
-              className="dashboard-hero-king-img"
-              decoding="async"
-              fetchPriority="high"
-            />
-          </h2>
-          <p className="dashboard-hero-meta">
-            Command center for INOX Himalaya Mall · Ahmedabad
-          </p>
-          <p className="dashboard-hero-admin">Admin: Mizan</p>
-          <div className="dashboard-hero-actions">
-            <div className="dashboard-hero-date">
-              <CalendarDays size={14} aria-hidden />
-              24 DEC 2026 · Shah Rukh Khan
-            </div>
-            <button
-              type="button"
-              className="btn btn-primary btn-sm"
-              onClick={() => exportDashboardPdf(seatStats, taskStats)}
-            >
-              <FileDown size={14} aria-hidden />
-              Export PDF
-            </button>
-          </div>
-        </div>
-      </section>
-
       <AdminSpotlight />
 
       <section className="dashboard-posters" aria-label="KING posters">
@@ -92,9 +54,14 @@ export function Dashboard() {
               Posters
             </h3>
           </div>
-          <p className="page-sub" style={{ margin: 0 }}>
-            FDFS key visuals for INOX Himalaya Mall
-          </p>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={() => exportDashboardPdf(seatStats, taskStats)}
+          >
+            <FileDown size={14} aria-hidden />
+            Export PDF
+          </button>
         </div>
         <div className="dashboard-poster-grid">
           {posters.map((poster) => (

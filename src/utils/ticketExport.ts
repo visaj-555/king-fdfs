@@ -1,13 +1,38 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 
+const EXPORT_WIDTH_PX = 750;
+const EXPORT_HEIGHT_PX = 1000;
+const PDF_TICKET_WIDTH_MM = 75;
+const PDF_TICKET_HEIGHT_MM = 100;
+
 async function captureTicket(element: HTMLElement) {
   return html2canvas(element, {
     backgroundColor: '#050506',
-    scale: 2,
+    width: EXPORT_WIDTH_PX,
+    height: EXPORT_HEIGHT_PX,
+    windowWidth: EXPORT_WIDTH_PX,
+    windowHeight: EXPORT_HEIGHT_PX,
+    scale: 1,
     useCORS: true,
     allowTaint: true,
     logging: false,
+    onclone: (clonedDoc) => {
+      const scaler = clonedDoc.querySelector<HTMLElement>('.king-ticket-scaler');
+      if (scaler) {
+        scaler.style.width = `${EXPORT_WIDTH_PX}px`;
+        scaler.style.height = `${EXPORT_HEIGHT_PX}px`;
+        scaler.style.transform = 'none';
+        scaler.style.zoom = '1';
+      }
+      const ticket = clonedDoc.querySelector<HTMLElement>('.king-ticket');
+      if (ticket) {
+        ticket.style.width = `${EXPORT_WIDTH_PX}px`;
+        ticket.style.height = `${EXPORT_HEIGHT_PX}px`;
+        ticket.style.margin = '0';
+        ticket.style.transform = 'none';
+      }
+    },
   });
 }
 
@@ -37,12 +62,10 @@ export async function downloadTicketPng(element: HTMLElement, filename: string) 
 export async function downloadTicketPdf(element: HTMLElement, filename: string) {
   const canvas = await captureTicket(element);
   const imgData = canvas.toDataURL('image/png');
-  const pxToMm = 0.264583;
-  const widthMm = canvas.width * pxToMm;
-  const heightMm = canvas.height * pxToMm;
-  const orientation = widthMm >= heightMm ? 'landscape' : 'portrait';
+  const widthMm = PDF_TICKET_WIDTH_MM;
+  const heightMm = PDF_TICKET_HEIGHT_MM;
   const doc = new jsPDF({
-    orientation,
+    orientation: 'portrait',
     unit: 'mm',
     format: [widthMm, heightMm],
   });

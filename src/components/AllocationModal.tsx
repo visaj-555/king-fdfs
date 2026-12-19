@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type { Allocation, CelebrationPackage, PaymentStatus, SeatStatus } from '../types';
 import { PACKAGE_OPTIONS } from '../utils/packages';
 
@@ -85,7 +86,7 @@ export function AllocationModal({
 
   const seats = (initial ? form.seatIds : seatIds).join(', ');
 
-  return (
+  return createPortal(
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="alloc-modal-title">
       <div className="modal modal-sheet">
         <div className="modal-sheet-handle" aria-hidden />
@@ -238,6 +239,7 @@ export function AllocationModal({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

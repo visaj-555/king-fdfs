@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import crownAsset from "../assets/crown.webp";
+import kingTitle from "../assets/king-title.webp";
 import { useAuth } from "../context/AuthContext";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -53,9 +54,12 @@ export function Sidebar({ open, onClose }: Props) {
             decoding="async"
             aria-hidden
           />
-          <h1 className="brand-title">
-            K<span>I</span>NG
-          </h1>
+          <img
+            src={kingTitle}
+            alt="KING"
+            className="brand-king-img"
+            decoding="async"
+          />
           <p className="brand-sub">First Day First Show</p>
           <p className="brand-loc">INOX Himalaya Mall · Ahmedabad</p>
         </div>
