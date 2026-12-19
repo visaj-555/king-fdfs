@@ -12,6 +12,7 @@ import kingTitle from '../assets/king-title.webp';
 import poster3 from '../assets/king-3.jpg';
 import poster1 from '../assets/poster-1.webp';
 import poster2 from '../assets/poster-2.webp';
+import { AdminSpotlight } from '../components/AdminSpotlight';
 import { StatCard } from '../components/StatCard';
 import { useApp } from '../context/AppContext';
 import { exportDashboardPdf } from '../utils/export';
@@ -80,6 +81,8 @@ export function Dashboard() {
           </div>
         </div>
       </section>
+
+      <AdminSpotlight />
 
       <section className="dashboard-posters" aria-label="KING posters">
         <div className="dashboard-posters-head">

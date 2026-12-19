@@ -1,6 +1,11 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useRef } from 'react';
-import { getRowSections, ROW_ORDER, SEATING_LAYOUT } from '../data/seatingConfig';
+import {
+  CONTINUOUS_ROWS,
+  getRowSections,
+  ROW_ORDER,
+  SEATING_LAYOUT,
+} from '../data/seatingConfig';
 import type { SeatDef, SeatStatus } from '../types';
 import { Seat } from './Seat';
 
@@ -88,6 +93,19 @@ export function SeatingChart({
         >
           <div className="seat-chart" role="group" aria-label="Cinema seating chart">
             {ROW_ORDER.map((row) => {
+              if (CONTINUOUS_ROWS.has(row)) {
+                return (
+                  <div className="seat-row" key={row}>
+                    <div className="seat-row-label">{row}</div>
+                    <div className="seat-row-body">
+                      <div className="seat-section">
+                        {SEATING_LAYOUT.filter((s) => s.row === row).map(renderSeat)}
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               const sections = getRowSections(row);
               const hasLeft = sections.some((s) => s.section === 'left');
               const left = seatsFor(row, 'left');
@@ -102,15 +120,19 @@ export function SeatingChart({
                       <div className="seat-section">{left.map(renderSeat)}</div>
                     ) : (
                       <div className="seat-section" aria-hidden>
-                        {[1, 2, 3].map((i) => (
+                        {[1, 2, 3, 4, 5].map((i) => (
                           <div key={i} className="seat-spacer" />
                         ))}
                       </div>
                     )}
                     <div className="aisle" aria-hidden />
                     <div className="seat-section">{center.map(renderSeat)}</div>
-                    <div className="aisle" aria-hidden />
-                    <div className="seat-section">{right.map(renderSeat)}</div>
+                    {right.length > 0 ? (
+                      <>
+                        <div className="aisle" aria-hidden />
+                        <div className="seat-section">{right.map(renderSeat)}</div>
+                      </>
+                    ) : null}
                   </div>
                 </div>
               );

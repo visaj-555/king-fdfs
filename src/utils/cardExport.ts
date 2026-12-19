@@ -249,6 +249,7 @@ function placeCardImage(
   dataUrl: string,
   trimX: number,
   trimY: number,
+  alias?: string,
 ) {
   const bleed = BLEED_MM;
   doc.addImage(
@@ -258,6 +259,7 @@ function placeCardImage(
     trimY - bleed,
     CARD_WIDTH_MM + bleed * 2,
     CARD_HEIGHT_MM + bleed * 2,
+    alias,
   );
   drawCropMarks(doc, trimX, trimY);
 }
@@ -356,7 +358,7 @@ export async function downloadDuplexCardsPdf(
       const row = Math.floor(i / layout.cols);
       const mir = duplexSlot(col, row, layout.cols, layout.rows, duplexEdge);
       const { x, y } = slotPosition(layout, mir.col, mir.row);
-      placeCardImage(doc, backDataUrl, x, y);
+      placeCardImage(doc, backDataUrl, x, y, 'king-card-back');
     }
 
     await new Promise<void>((r) => setTimeout(r, 0));
@@ -383,6 +385,11 @@ export function cardBulkFilename(
   rows: string[],
   paper: PaperSize = 'a4',
 ) {
-  const label = rows.length === 1 ? `Row-${rows[0]}` : `Rows-${rows.join('-')}`;
+  const label =
+    rows.length === 1
+      ? `Row-${rows[0]}`
+      : rows.length > 4
+        ? `All-Rows-${rows[0]}-to-${rows[rows.length - 1]}`
+        : `Rows-${rows.join('-')}`;
   return `KING-Cards-${paper.toUpperCase()}-Duplex-${label}-${Date.now()}.pdf`;
 }

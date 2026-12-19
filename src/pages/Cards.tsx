@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { Download, Layers } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { KingCard, type CardViewModel } from '../components/KingCard';
 import { useToast } from '../components/Toast';
@@ -17,8 +17,10 @@ export function Cards() {
   const [row, setRow] = useState('H');
   const [paper, setPaper] = useState<PaperSize>('a4');
   const [duplexEdge, setDuplexEdge] = useState<DuplexEdge>('long');
-  const [busy, setBusy] = useState(false);
+  const [busyMode, setBusyMode] = useState<'row' | 'all' | null>(null);
   const [progress, setProgress] = useState('');
+
+  const busy = busyMode !== null;
 
   const seats = useMemo(
     () => SEATING_LAYOUT.filter((s) => s.row === row),
@@ -29,6 +31,10 @@ export function Cards() {
   const validation = useMemo(
     () => validateImposition(seats.length, paper),
     [seats.length, paper],
+  );
+  const allValidation = useMemo(
+    () => validateImposition(SEATING_LAYOUT.length, paper),
+    [paper],
   );
 
   const previewCard: CardViewModel = useMemo(() => {
@@ -49,7 +55,7 @@ export function Cards() {
       toast(validation.errors[0] ?? 'Invalid layout');
       return;
     }
-    setBusy(true);
+    setBusyMode('row');
     setProgress(`0 / ${seats.length}`);
     try {
       const result = await downloadDuplexCardsPdf(
@@ -62,12 +68,44 @@ export function Cards() {
         },
       );
       toast(
-        `PDF ready · ${result.totalCards} cards · ${result.sheetCount} sheets · ${result.pageCount} pages (${layout.cardsPerSheet}/sheet)`,
+        `Row ${row} PDF ready · ${result.totalCards} cards · ${result.sheetCount} sheets · ${result.pageCount} pages`,
       );
     } catch (e) {
       toast(e instanceof Error ? e.message : 'Could not download PDF');
     } finally {
-      setBusy(false);
+      setBusyMode(null);
+      setProgress('');
+    }
+  };
+
+  const downloadAllRows = async () => {
+    if (!SEATING_LAYOUT.length) {
+      toast('No seats configured');
+      return;
+    }
+    if (!allValidation.ok) {
+      toast(allValidation.errors[0] ?? 'Invalid layout');
+      return;
+    }
+    setBusyMode('all');
+    setProgress(`0 / ${SEATING_LAYOUT.length}`);
+    try {
+      const result = await downloadDuplexCardsPdf(
+        SEATING_LAYOUT.map((s) => ({ row: s.row, seatNumber: s.number })),
+        cardBulkFilename(ROW_ORDER, paper),
+        {
+          paper,
+          duplexEdge,
+          onProgress: (done, total) => setProgress(`${done} / ${total}`),
+        },
+      );
+      toast(
+        `All rows PDF ready · ${result.totalCards} cards · ${result.sheetCount} sheets · ${result.pageCount} pages`,
+      );
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Could not download bulk PDF');
+    } finally {
+      setBusyMode(null);
       setProgress('');
     }
   };
@@ -124,9 +162,20 @@ export function Cards() {
           onClick={() => void downloadRow()}
         >
           <Download size={16} aria-hidden />
-          {busy
+          {busyMode === 'row'
             ? progress || 'Preparing…'
-            : `Download PDF · ${validation.pageCount} pages`}
+            : `Download Row ${row} · ${validation.pageCount} pages`}
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost"
+          disabled={busy || !SEATING_LAYOUT.length || !allValidation.ok}
+          onClick={() => void downloadAllRows()}
+        >
+          <Layers size={16} aria-hidden />
+          {busyMode === 'all'
+            ? `Bulk ${progress || 'Preparing…'}`
+            : `Bulk All Rows · ${SEATING_LAYOUT.length} cards (${allValidation.pageCount} pages)`}
         </button>
       </section>
 

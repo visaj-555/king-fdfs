@@ -20,7 +20,6 @@ function makeSeats(
       const id = `${row}${number}`;
       const isBestseller =
         (BESTSELLER_ROWS.has(row) && section === 'center' && BESTSELLER_CENTER.has(number)) ||
-        (row === 'M' && section === 'right') ||
         (bestsellerExtra?.includes(number) ?? false);
       seats.push({ id, row, number, section, bestseller: isBestseller || undefined });
     }
@@ -28,79 +27,44 @@ function makeSeats(
   return seats;
 }
 
-const ROW_LAYOUT: Record<string, { start: number; end: number; section: SeatDef['section'] }[]> = {
-  // Row A: 01–09 left, 10–14 center, 15–24 right
+type SectionRange = { start: number; end: number; section: SeatDef['section'] };
+
+const FULL_ROW: SectionRange[] = [
+  { start: 1, end: 5, section: 'left' },
+  { start: 6, end: 16, section: 'center' },
+  { start: 17, end: 19, section: 'right' },
+];
+
+const NO_RIGHT_ROW: SectionRange[] = [
+  { start: 1, end: 5, section: 'left' },
+  { start: 6, end: 16, section: 'center' },
+];
+
+// Total 266: A 24 · B–E 4×19 · F–M 8×16 · N–O 2×19
+const ROW_LAYOUT: Record<string, SectionRange[]> = {
   A: [
-    { start: 1, end: 9, section: 'left' },
-    { start: 10, end: 14, section: 'center' },
-    { start: 15, end: 24, section: 'right' },
+    { start: 1, end: 5, section: 'left' },
+    { start: 6, end: 16, section: 'center' },
+    { start: 17, end: 24, section: 'right' },
   ],
-  // Rows B–E: 01–03 left, 04–14 center, 15–19 right
-  B: [
-    { start: 1, end: 3, section: 'left' },
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  C: [
-    { start: 1, end: 3, section: 'left' },
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  D: [
-    { start: 1, end: 3, section: 'left' },
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  E: [
-    { start: 1, end: 3, section: 'left' },
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  // Rows F–M: no left section — 04–14 center, 15–19 right
-  F: [
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  G: [
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  H: [
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  I: [
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  J: [
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  K: [
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  L: [
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  M: [
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  // Rows N–O: 01–03 left, 04–14 center, 15–19 right
-  N: [
-    { start: 1, end: 3, section: 'left' },
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
-  O: [
-    { start: 1, end: 3, section: 'left' },
-    { start: 4, end: 14, section: 'center' },
-    { start: 15, end: 19, section: 'right' },
-  ],
+  B: FULL_ROW,
+  C: FULL_ROW,
+  D: FULL_ROW,
+  E: FULL_ROW,
+  F: NO_RIGHT_ROW,
+  G: NO_RIGHT_ROW,
+  H: NO_RIGHT_ROW,
+  I: NO_RIGHT_ROW,
+  J: NO_RIGHT_ROW,
+  K: NO_RIGHT_ROW,
+  L: NO_RIGHT_ROW,
+  M: NO_RIGHT_ROW,
+  N: FULL_ROW,
+  O: FULL_ROW,
 };
+
+/** Rows drawn as one unbroken run of seats, with no aisles. */
+export const CONTINUOUS_ROWS = new Set(['A']);
 
 export const ROW_ORDER = Object.keys(ROW_LAYOUT);
 
@@ -113,21 +77,21 @@ export const SEAT_MAP = Object.fromEntries(SEATING_LAYOUT.map((s) => [s.id, s]))
 export const TOTAL_CAPACITY = SEATING_LAYOUT.length;
 
 export const ROW_TIERS: Record<string, string> = {
-  A: '₹99 Prime Plus',
-  B: '₹99 Prime Plus',
-  C: '₹99 Prime Plus',
-  D: 'Prime / Picture Perfect',
-  E: 'Prime / Picture Perfect',
-  F: 'Prime / Classic Plus',
-  G: 'Prime / Classic Plus',
-  H: '₹99 Classic Plus',
-  I: '₹99 Classic Plus',
-  J: '₹99 Classic Plus',
-  K: '₹99 Classic Plus',
-  L: '₹99 Classic Plus',
-  M: '₹99 Classic Plus',
-  N: '₹99 Classic',
-  O: '₹99 Classic',
+  A: '₹340 Prime Plus',
+  B: '₹340 Prime Plus',
+  C: '₹340 Prime Plus',
+  D: '₹320 Prime',
+  E: '₹320 Prime',
+  F: '₹320 Prime / ₹360 Picture Perfect',
+  G: '₹320 Prime / ₹360 Picture Perfect',
+  H: '₹280 Classic Plus / ₹360 Picture Perfect',
+  I: '₹280 Classic',
+  J: '₹280 Classic',
+  K: '₹280 Classic',
+  L: '₹280 Classic',
+  M: '₹280 Classic',
+  N: '₹280 Classic',
+  O: '₹280 Classic',
 };
 
 export const DEFAULT_CATEGORIES = [
