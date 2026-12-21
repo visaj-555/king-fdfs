@@ -59,7 +59,7 @@ export function Checklist() {
             <button
               type="button"
               className="btn btn-ghost"
-              onClick={() => exportChecklistPdf(data.tasks)}
+              onClick={() => void exportChecklistPdf(data.tasks)}
             >
               <FileDown size={16} /> PDF
             </button>

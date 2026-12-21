@@ -128,7 +128,7 @@ export function AllocationModal({
           }}
         >
           <div className="modal-body grid">
-            {!initial && guests.length > 0 ? (
+            {guests.length > 0 ? (
               <div className="field">
                 <label htmlFor="guestPick">Guest</label>
                 <select id="guestPick" value={guestId} onChange={(e) => pickGuest(e.target.value)}>

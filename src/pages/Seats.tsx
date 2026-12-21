@@ -232,7 +232,7 @@ export function Seats() {
             <button
               type="button"
               className="btn btn-ghost"
-              onClick={() => exportSeatsPdf(data, seatStats)}
+              onClick={() => void exportSeatsPdf(data, seatStats)}
             >
               <FileDown size={16} /> PDF
             </button>

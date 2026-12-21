@@ -57,7 +57,7 @@ export function Dashboard() {
           <button
             type="button"
             className="btn btn-primary btn-sm"
-            onClick={() => exportDashboardPdf(seatStats, taskStats)}
+            onClick={() => void exportDashboardPdf(seatStats, taskStats)}
           >
             <FileDown size={14} aria-hidden />
             Export PDF
