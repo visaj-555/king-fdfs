@@ -1,23 +1,21 @@
-import { FileSpreadsheet, Phone, Search, Trash2, Upload } from 'lucide-react';
+import { FileSpreadsheet, Pencil, Phone, Plus, Search, Trash2, Upload } from 'lucide-react';
 import { useMemo, useRef, useState } from 'react';
+import { ConfirmDialog } from '../components/ConfirmDialog';
+import { GuestModal } from '../components/GuestModal';
 import { StatCard } from '../components/StatCard';
 import { useToast } from '../components/Toast';
-import type { GuestSheetState } from '../types';
-import {
-  clearGuestSheet,
-  loadGuestSheet,
-  parseGuestsExcel,
-  saveGuestSheet,
-} from '../utils/guestExcel';
+import { useGuests, type GuestInput } from '../hooks/useGuests';
+import type { GuestRegistration } from '../types';
 
 export function Guests() {
   const { toast } = useToast();
+  const { sheet, guests, importFile, addGuest, updateGuest, removeGuest, clearAll } = useGuests();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const [sheet, setSheet] = useState<GuestSheetState | null>(() => loadGuestSheet());
   const [search, setSearch] = useState('');
   const [uploading, setUploading] = useState(false);
-
-  const guests = sheet?.guests ?? [];
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editing, setEditing] = useState<GuestRegistration | null>(null);
+  const [deleting, setDeleting] = useState<GuestRegistration | null>(null);
 
   const stats = useMemo(() => {
     const totalGuests = guests.length;
@@ -45,26 +43,8 @@ export function Guests() {
 
     setUploading(true);
     try {
-      const parsed = await parseGuestsExcel(file);
-      if (parsed.length === 0) {
-        toast('No guest rows found in the uploaded sheet');
-        return;
-      }
-      const next: GuestSheetState = {
-        fileName: file.name,
-        uploadedAt: new Date().toLocaleString('en-IN', {
-          day: '2-digit',
-          month: 'short',
-          year: 'numeric',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true,
-        }),
-        guests: parsed,
-      };
-      saveGuestSheet(next);
-      setSheet(next);
-      toast(`Loaded ${parsed.length} guest registrations`);
+      const count = await importFile(file);
+      toast(count ? `Loaded ${count} guest registrations` : 'No guest rows found in the uploaded sheet');
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Failed to parse Excel sheet');
     } finally {
@@ -73,10 +53,22 @@ export function Guests() {
   };
 
   const handleClear = () => {
-    clearGuestSheet();
-    setSheet(null);
+    clearAll();
     setSearch('');
     toast('Guest list cleared');
+  };
+
+  const openModal = (guest: GuestRegistration | null) => {
+    setEditing(guest);
+    setModalOpen(true);
+  };
+
+  const handleSave = (values: GuestInput) => {
+    if (editing) updateGuest(editing.id, values);
+    else addGuest(values);
+    toast(editing ? 'Guest updated' : 'Guest added');
+    setModalOpen(false);
+    setEditing(null);
   };
 
   return (
@@ -119,6 +111,10 @@ export function Guests() {
               onChange={(e) => void handleFileChange(e)}
               style={{ display: 'none' }}
             />
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => openModal(null)}>
+              <Plus size={15} aria-hidden />
+              Add Guest
+            </button>
             <button
               type="button"
               className="btn btn-primary btn-sm"
@@ -170,8 +166,8 @@ export function Guests() {
       {guests.length === 0 ? (
         <div className="card" style={{ padding: '2rem', textAlign: 'center' }}>
           <p className="page-sub" style={{ margin: 0 }}>
-            No guest sheet uploaded yet. Click <strong>Upload Excel</strong> to import
-            registrations.
+            No guests yet. Click <strong>Upload Excel</strong> to import registrations or{' '}
+            <strong>Add Guest</strong> to add one manually.
           </p>
         </div>
       ) : (
@@ -186,12 +182,13 @@ export function Guests() {
                   <th>No. of Seats</th>
                   <th>Phone Number</th>
                   <th>Additional Notes</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ textAlign: 'center', padding: '1.5rem' }}>
+                    <td colSpan={7} style={{ textAlign: 'center', padding: '1.5rem' }}>
                       No guests match &ldquo;{search}&rdquo;.
                     </td>
                   </tr>
@@ -226,6 +223,24 @@ export function Guests() {
                         )}
                       </td>
                       <td style={{ maxWidth: '320px' }}>{guest.notes || '—'}</td>
+                      <td style={{ whiteSpace: 'nowrap' }}>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => openModal(guest)}
+                          aria-label={`Edit ${guest.name}`}
+                        >
+                          <Pencil size={14} aria-hidden />
+                        </button>
+                        <button
+                          type="button"
+                          className="btn btn-ghost btn-sm"
+                          onClick={() => setDeleting(guest)}
+                          aria-label={`Delete ${guest.name}`}
+                        >
+                          <Trash2 size={14} aria-hidden />
+                        </button>
+                      </td>
                     </tr>
                   ))
                 )}
@@ -234,6 +249,29 @@ export function Guests() {
           </div>
         </div>
       )}
+
+      {modalOpen ? (
+        <GuestModal
+          initial={editing}
+          onClose={() => {
+            setModalOpen(false);
+            setEditing(null);
+          }}
+          onSubmit={handleSave}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title="Delete guest"
+        message={`Remove ${deleting?.name ?? 'this guest'} from the guest list?`}
+        confirmLabel="Delete"
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => {
+          if (deleting) removeGuest(deleting.id);
+          setDeleting(null);
+          toast('Guest deleted');
+        }}
+      />
     </div>
   );
 }

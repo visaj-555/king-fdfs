@@ -1,6 +1,12 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { Allocation, CelebrationPackage, PaymentStatus, SeatStatus } from '../types';
+import type {
+  Allocation,
+  CelebrationPackage,
+  GuestRegistration,
+  PaymentStatus,
+  SeatStatus,
+} from '../types';
 import { PACKAGE_OPTIONS } from '../utils/packages';
 
 export interface AllocationFormValues {
@@ -24,6 +30,7 @@ interface Props {
   onSubmit: (values: AllocationFormValues) => void;
   onChangeSeats?: () => void;
   extraActions?: React.ReactNode;
+  guests?: GuestRegistration[];
 }
 
 const empty = (): AllocationFormValues => ({
@@ -47,8 +54,25 @@ export function AllocationModal({
   onSubmit,
   onChangeSeats,
   extraActions,
+  guests = [],
 }: Props) {
   const [form, setForm] = useState<AllocationFormValues>(empty());
+  const [guestId, setGuestId] = useState('');
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setGuestId('');
+  }
+
+  const pickGuest = (id: string) => {
+    setGuestId(id);
+    const guest = guests.find((g) => g.id === id);
+    setForm((f) =>
+      guest
+        ? { ...f, personName: guest.name, contact: guest.phone, notes: guest.notes }
+        : { ...f, personName: '', contact: '', notes: '' }
+    );
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -104,6 +128,20 @@ export function AllocationModal({
           }}
         >
           <div className="modal-body grid">
+            {!initial && guests.length > 0 ? (
+              <div className="field">
+                <label htmlFor="guestPick">Guest</label>
+                <select id="guestPick" value={guestId} onChange={(e) => pickGuest(e.target.value)}>
+                  <option value="">Other (custom)</option>
+                  {guests.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name} · {g.seats} seat{g.seats === 1 ? '' : 's'}
+                      {g.phone ? ` · ${g.phone}` : ''}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             <div className="field">
               <label htmlFor="personName">Person / Group Name *</label>
               <input

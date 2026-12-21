@@ -7,6 +7,7 @@ import { SeatingChart } from '../components/SeatingChart';
 import { StatCard } from '../components/StatCard';
 import { useToast } from '../components/Toast';
 import { useApp } from '../context/AppContext';
+import { useGuests } from '../hooks/useGuests';
 import { SEAT_MAP } from '../data/seatingConfig';
 import type { Allocation, SeatStatus } from '../types';
 import { exportSeatsExcel, exportSeatsPdf } from '../utils/export';
@@ -21,6 +22,7 @@ export function Seats() {
     releaseAllocation,
     deleteAllocation,
   } = useApp();
+  const { guests } = useGuests();
   const { toast } = useToast();
   const [selected, setSelected] = useState<string[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
@@ -357,6 +359,7 @@ export function Seats() {
       </div>
 
       <AllocationModal
+        guests={guests}
         open={modalOpen}
         title={editing ? 'Edit allocation' : 'Allocate seats'}
         seatIds={editing ? editing.seatIds : selected}
