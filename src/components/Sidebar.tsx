@@ -7,6 +7,7 @@ import {
   Settings,
   Sofa,
   Ticket,
+  Users,
 } from "lucide-react";
 import { NavLink } from "react-router-dom";
 import crownAsset from "../assets/crown.webp";
@@ -17,6 +18,7 @@ import { ThemeToggle } from "./ThemeToggle";
 const links = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, end: true },
   { to: "/seats", label: "Seat Booking", icon: Sofa },
+  { to: "/guests", label: "Guests", icon: Users },
   { to: "/tickets", label: "Tickets", icon: Ticket },
   { to: "/cards", label: "Cards", icon: CreditCard },
   { to: "/checklist", label: "Event Checklist", icon: CalendarCheck },

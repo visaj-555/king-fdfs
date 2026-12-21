@@ -55,6 +55,21 @@ export interface Note {
   updatedAt: string;
 }
 
+export interface GuestRegistration {
+  id: string;
+  timestamp: string;
+  name: string;
+  seats: number;
+  phone: string;
+  notes: string;
+}
+
+export interface GuestSheetState {
+  fileName: string;
+  uploadedAt: string;
+  guests: GuestRegistration[];
+}
+
 export interface AppData {
   version: number;
   seats: Record<string, SeatState>;

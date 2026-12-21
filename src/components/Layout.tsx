@@ -6,6 +6,7 @@ import { Sidebar } from './Sidebar';
 const titles: Record<string, { title: string; subtitle: string }> = {
   '/': { title: 'Command Center', subtitle: 'KING FDFS · live overview' },
   '/seats': { title: 'Seat Booking', subtitle: 'INOX Himalaya Mall allocation' },
+  '/guests': { title: 'Guests', subtitle: 'Registration sheet · Excel import' },
   '/tickets': {
     title: 'Ticket Generator',
     subtitle: 'King theme · PNG & PDF download',
