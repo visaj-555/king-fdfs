@@ -1,7 +1,7 @@
 import javedPhoto from '../assets/javed.jpg';
 import mizanPhoto from '../assets/mizan-2.png';
 import priteshPhoto from '../assets/pritesh.jpg';
-import visajPhoto from '../assets/visaj-3.png';
+import visajPhoto from '../assets/visaj.jpg';
 
 const LEADERS = [
   {
