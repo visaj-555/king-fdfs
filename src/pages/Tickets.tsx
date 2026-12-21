@@ -4,8 +4,6 @@ import { KingTicket, type TicketViewModel } from "../components/KingTicket";
 import { useToast } from "../components/Toast";
 import { useApp } from "../context/AppContext";
 import { formatAllocationSeats } from "../utils/export";
-import type { CelebrationPackage } from "../types";
-import { PACKAGE_OPTIONS } from "../utils/packages";
 import {
   downloadTicketPdf,
   downloadTicketPng,
@@ -34,7 +32,6 @@ export function Tickets() {
   const [customName, setCustomName] = useState("");
   const [customSeats, setCustomSeats] = useState("");
   const [customCount, setCustomCount] = useState("1");
-  const [customPackage, setCustomPackage] = useState<CelebrationPackage>("");
   const [screenNumber, setScreenNumber] = useState(showDetails.screenNumber);
   const [showTime, setShowTime] = useState(showDetails.showTime);
   const [customNotes, setCustomNotes] = useState("");
@@ -68,7 +65,6 @@ export function Tickets() {
         personName: selectedAllocation.personName,
         seatsLabel: formatAllocationSeats(selectedAllocation),
         seatCount: selectedAllocation.seatIds.length,
-        celebrationPackage: selectedAllocation.celebrationPackage ?? "",
         notes: selectedAllocation.notes,
         ticketCode: shortCode(selectedAllocation.id),
         ...shared,
@@ -79,7 +75,6 @@ export function Tickets() {
       personName: customName.trim() || "Guest Warrior",
       seatsLabel: customSeats.trim() || "General Admission",
       seatCount: Number.isFinite(count) && count > 0 ? count : 1,
-      celebrationPackage: customPackage,
       notes: customNotes.trim() || undefined,
       ticketCode: customCode,
       ...shared,
@@ -90,7 +85,6 @@ export function Tickets() {
     customName,
     customSeats,
     customCount,
-    customPackage,
     screenNumber,
     showTime,
     customNotes,
@@ -211,23 +205,6 @@ export function Tickets() {
                 value={customCount}
                 onChange={(e) => setCustomCount(e.target.value)}
               />
-            </div>
-            <div className="field">
-              <label htmlFor="ticket-package">Package</label>
-              <select
-                id="ticket-package"
-                value={customPackage}
-                onChange={(e) =>
-                  setCustomPackage(e.target.value as CelebrationPackage)
-                }
-              >
-                <option value="">None</option>
-                {PACKAGE_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.shortLabel}
-                  </option>
-                ))}
-              </select>
             </div>
             <div className="field tickets-simple-notes">
               <label htmlFor="ticket-notes">Notes</label>

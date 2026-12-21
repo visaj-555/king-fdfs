@@ -122,7 +122,6 @@ export function Seats() {
       seatIds: selected,
       allocationDate: seatEditing.allocationDate,
       paymentStatus: seatEditing.paymentStatus,
-      celebrationPackage: seatEditing.celebrationPackage,
       notes: seatEditing.notes,
       screenNumber: seatEditing.screenNumber,
       showTime: seatEditing.showTime,
@@ -150,7 +149,6 @@ export function Seats() {
           seatIds: values.seatIds.length ? values.seatIds : editing.seatIds,
           allocationDate: values.allocationDate,
           paymentStatus: values.paymentStatus,
-          celebrationPackage: values.celebrationPackage,
           notes: values.notes,
           status: values.status,
         });
@@ -167,7 +165,6 @@ export function Seats() {
           seatIds: values.seatIds,
           allocationDate: values.allocationDate,
           paymentStatus: values.paymentStatus,
-          celebrationPackage: values.celebrationPackage,
           notes: values.notes,
         });
         setBusy(false);

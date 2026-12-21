@@ -11,13 +11,11 @@ import dateAsset from '../assets/Distressed Red Date on Black.png';
 import kingMoviePoster from '../assets/Framed Fiery KING Movie Poster.png';
 import pvrLogo from '../assets/pvr-inox-logo.png';
 import srkLogo from '../assets/srk-warriors-logo.png';
-import type { CelebrationPackage } from '../types';
 
 export interface TicketViewModel {
   personName: string;
   seatsLabel: string;
   seatCount: number;
-  celebrationPackage?: CelebrationPackage;
   screenNumber?: string;
   showTime?: string;
   notes?: string;

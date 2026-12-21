@@ -3476,6 +3476,12 @@ table.data tr:hover td {
 
 @media (min-width: 720px) {
   .leaders-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .leaders-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

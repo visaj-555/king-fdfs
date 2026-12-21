@@ -1,6 +1,7 @@
 import { Crown, Sun } from "lucide-react";
 import { useRef, useState } from "react";
 import poster1 from "../assets/poster-1.webp";
+import { AdminSpotlight } from "../components/AdminSpotlight";
 import { ConfirmDialog } from "../components/ConfirmDialog";
 import { useToast } from "../components/Toast";
 import { useApp } from "../context/AppContext";
@@ -32,7 +33,10 @@ export function Settings() {
   };
 
   return (
-    <div className="grid grid-2">
+    <div className="grid">
+      <AdminSpotlight />
+
+      <div className="grid grid-2">
       <div className="card">
         <h3 className="section-title" style={{ marginTop: 0 }}>
           Appearance
@@ -159,6 +163,7 @@ export function Settings() {
           toast("Data reset");
         }}
       />
+      </div>
     </div>
   );
 }

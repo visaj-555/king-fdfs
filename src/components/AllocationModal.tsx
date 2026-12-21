@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type {
   Allocation,
-  CelebrationPackage,
   GuestRegistration,
   PaymentStatus,
   SeatStatus,
 } from '../types';
-import { PACKAGE_OPTIONS } from '../utils/packages';
 
 export interface AllocationFormValues {
   personName: string;
@@ -15,7 +13,6 @@ export interface AllocationFormValues {
   seatIds: string[];
   allocationDate: string;
   paymentStatus: PaymentStatus;
-  celebrationPackage: CelebrationPackage;
   notes: string;
   status: SeatStatus;
 }
@@ -39,7 +36,6 @@ const empty = (): AllocationFormValues => ({
   seatIds: [],
   allocationDate: new Date().toISOString().slice(0, 10),
   paymentStatus: 'Pending',
-  celebrationPackage: '',
   notes: '',
   status: 'allocated',
 });
@@ -83,7 +79,6 @@ export function AllocationModal({
         seatIds: initial.seatIds,
         allocationDate: initial.allocationDate,
         paymentStatus: initial.paymentStatus,
-        celebrationPackage: initial.celebrationPackage ?? '',
         notes: initial.notes ?? '',
         status: initialStatus ?? 'allocated',
       });
@@ -215,46 +210,6 @@ export function AllocationModal({
                 </select>
               </div>
             ) : null}
-            <fieldset className="option-group">
-              <legend>Celebration Package</legend>
-              <label
-                className={`option-card${form.celebrationPackage === '' ? ' selected' : ''}`}
-                htmlFor="package-none"
-              >
-                <input
-                  id="package-none"
-                  type="radio"
-                  name="celebrationPackage"
-                  checked={form.celebrationPackage === ''}
-                  onChange={() => setForm((f) => ({ ...f, celebrationPackage: '' }))}
-                />
-                <span className="option-card-copy">
-                  <strong>None</strong>
-                  <span>Ticket only</span>
-                </span>
-              </label>
-              {PACKAGE_OPTIONS.map((option) => (
-                <label
-                  key={option.value}
-                  className={`option-card${form.celebrationPackage === option.value ? ' selected' : ''}`}
-                  htmlFor={`package-${option.value}`}
-                >
-                  <input
-                    id={`package-${option.value}`}
-                    type="radio"
-                    name="celebrationPackage"
-                    checked={form.celebrationPackage === option.value}
-                    onChange={() =>
-                      setForm((f) => ({ ...f, celebrationPackage: option.value }))
-                    }
-                  />
-                  <span className="option-card-copy">
-                    <strong>{option.shortLabel}</strong>
-                    <span>{option.description}</span>
-                  </span>
-                </label>
-              ))}
-            </fieldset>
             <div className="field">
               <label htmlFor="notes">Notes</label>
               <textarea

@@ -1,6 +1,7 @@
 import javedPhoto from '../assets/javed.jpg';
 import mizanPhoto from '../assets/mizan-2.png';
 import priteshPhoto from '../assets/pritesh.jpg';
+import visajPhoto from '../assets/visaj-3.png';
 
 const LEADERS = [
   {
@@ -23,6 +24,13 @@ const LEADERS = [
     photo: mizanPhoto,
     alt: 'Admin Mizan — Admin of SRK Warriors Ahmedabad',
     note: 'Leading the charge for the First Day First Show celebration at INOX Himalaya Mall — bringing the entire Warriors family together for KING.',
+  },
+  {
+    name: 'Visaj',
+    role: 'Creator & Software Developer',
+    photo: visajPhoto,
+    alt: 'Visaj — Creator & Software Developer',
+    note: 'Creator and software developer who designed and built this website for the KING FDFS celebration.',
   },
 ] as const;
 

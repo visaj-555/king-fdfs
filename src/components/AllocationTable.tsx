@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { Allocation } from '../types';
 import { formatAllocationSeats } from '../utils/export';
-import { packageLabel } from '../utils/packages';
 import { SEAT_MAP } from '../data/seatingConfig';
 
 interface Props {
@@ -137,10 +136,6 @@ export function AllocationTable({ allocations, onEdit, onSold, onRelease, onDele
                 <dd>{rowsLabel(a) || '—'}</dd>
               </div>
               <div>
-                <dt>Package</dt>
-                <dd>{packageLabel(a.celebrationPackage ?? '')}</dd>
-              </div>
-              <div>
                 <dt>Date</dt>
                 <dd>{a.allocationDate}</dd>
               </div>
@@ -186,7 +181,6 @@ export function AllocationTable({ allocations, onEdit, onSold, onRelease, onDele
               <th>Seat Numbers</th>
               <th>Total</th>
               <th>Payment</th>
-              <th>Package</th>
               <th>Date</th>
               <th>Notes</th>
               <th>Actions</th>
@@ -209,7 +203,6 @@ export function AllocationTable({ allocations, onEdit, onSold, onRelease, onDele
                     {a.paymentStatus}
                   </span>
                 </td>
-                <td>{packageLabel(a.celebrationPackage ?? '')}</td>
                 <td>{a.allocationDate}</td>
                 <td>{a.notes ?? '—'}</td>
                 <td>

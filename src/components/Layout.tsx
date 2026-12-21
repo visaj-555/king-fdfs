@@ -17,7 +17,7 @@ const titles: Record<string, { title: string; subtitle: string }> = {
   },
   '/checklist': { title: 'Event Checklist', subtitle: 'FDFS task management' },
   '/notes': { title: 'Notes', subtitle: 'General event notes' },
-  '/settings': { title: 'Settings', subtitle: 'Data & application' },
+  '/about': { title: 'About', subtitle: 'Team, data & application' },
 };
 
 const MOBILE_NAV_MQ = '(max-width: 1023px)';

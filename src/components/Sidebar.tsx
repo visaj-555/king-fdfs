@@ -1,10 +1,10 @@
 import {
   CalendarCheck,
   CreditCard,
+  Info,
   LayoutDashboard,
   LogOut,
   NotebookPen,
-  Settings,
   Sofa,
   Ticket,
   Users,
@@ -23,7 +23,7 @@ const links = [
   { to: "/cards", label: "Cards", icon: CreditCard },
   { to: "/checklist", label: "Event Checklist", icon: CalendarCheck },
   { to: "/notes", label: "Notes", icon: NotebookPen },
-  { to: "/settings", label: "Settings", icon: Settings },
+  { to: "/about", label: "About", icon: Info },
 ];
 
 interface Props {

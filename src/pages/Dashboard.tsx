@@ -10,7 +10,6 @@ import { Link } from 'react-router-dom';
 import poster3 from '../assets/king-3.jpg';
 import poster1 from '../assets/poster-1.webp';
 import poster2 from '../assets/poster-2.webp';
-import { AdminSpotlight } from '../components/AdminSpotlight';
 import { StatCard } from '../components/StatCard';
 import { useApp } from '../context/AppContext';
 import { exportDashboardPdf } from '../utils/export';
@@ -44,8 +43,6 @@ export function Dashboard() {
 
   return (
     <div className="dashboard-page">
-      <AdminSpotlight />
-
       <section className="dashboard-posters" aria-label="KING posters">
         <div className="dashboard-posters-head">
           <div>
