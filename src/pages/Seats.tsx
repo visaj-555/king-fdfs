@@ -50,6 +50,16 @@ export function Seats() {
     return next;
   }, [data.seats, seatEditing]);
 
+  const availableGuests = useMemo(() => {
+    const allocatedNames = new Set(
+      data.allocations
+        .filter((a) => a.id !== editing?.id)
+        .map((a) => a.personName.trim().toLowerCase())
+        .filter(Boolean)
+    );
+    return guests.filter((g) => !allocatedNames.has(g.name.trim().toLowerCase()));
+  }, [guests, data.allocations, editing?.id]);
+
   const selectedLabels = useMemo(
     () =>
       selected
@@ -356,7 +366,7 @@ export function Seats() {
       </div>
 
       <AllocationModal
-        guests={guests}
+        guests={availableGuests}
         open={modalOpen}
         title={editing ? 'Edit allocation' : 'Allocate seats'}
         seatIds={editing ? editing.seatIds : selected}

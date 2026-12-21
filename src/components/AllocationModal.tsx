@@ -6,6 +6,7 @@ import type {
   PaymentStatus,
   SeatStatus,
 } from '../types';
+import { GuestPicker } from './GuestPicker';
 
 export interface AllocationFormValues {
   personName: string;
@@ -124,18 +125,12 @@ export function AllocationModal({
         >
           <div className="modal-body grid">
             {guests.length > 0 ? (
-              <div className="field">
-                <label htmlFor="guestPick">Guest</label>
-                <select id="guestPick" value={guestId} onChange={(e) => pickGuest(e.target.value)}>
-                  <option value="">Other (custom)</option>
-                  {guests.map((g) => (
-                    <option key={g.id} value={g.id}>
-                      {g.name} · {g.seats} seat{g.seats === 1 ? '' : 's'}
-                      {g.phone ? ` · ${g.phone}` : ''}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <GuestPicker
+                guests={guests}
+                value={guestId}
+                selectedSeatCount={(initial ? form.seatIds : seatIds).length}
+                onChange={pickGuest}
+              />
             ) : null}
             <div className="field">
               <label htmlFor="personName">Person / Group Name *</label>
